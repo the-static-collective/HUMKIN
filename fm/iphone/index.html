@@ -27,6 +27,7 @@
   <script defer src="../hosted-nowplaying.js"></script>
   <script defer src="../chart-rotation.js"></script>
   <script defer src="../black-box.js"></script>
+  <script defer src="../r2-catalog.js"></script>
   <script defer src="../radio.js"></script>
   <script defer src="./iphone.js"></script>
 </head>
@@ -78,8 +79,8 @@
       <section id="album-screen" class="album-screen" hidden aria-label="Albums">
         <div class="section-cap"><span>RECORD SHELF</span><button id="close-albums" type="button" aria-label="Close album shelf">CLOSE ×</button></div>
         <h2>TAKE A RECORD<br>WITH YOU.</h2>
-        <p>Tap an album to play it here. All music stays on the same player.</p>
-        <div id="album-list" class="album-list"><p>Finding your records…</p></div>
+        <p>Listen to albums, explore tracks, and share them freely. All music stays on the same player.</p>
+        <label for="album-search">Find music</label><input id="album-search" type="search" placeholder="Album, artist or song"><p id="album-share-status" role="status"></p><div id="album-list" class="album-list"><p>Finding your records…</p></div>
       </section>
 
       <section class="on-deck-section" aria-label="Station queue">
