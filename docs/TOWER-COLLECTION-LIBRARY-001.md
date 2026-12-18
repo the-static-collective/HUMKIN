@@ -16,3 +16,11 @@ Review commands:
 Known predecessor merge issue: #213 head CI has nine successful workflows and a failed larger-HOUSE draft rehearsal (run 46041383030). The current catalog exceeds the pre-existing 500-entry Cloud Autopilot cap. No cap increase, policy waiver or publication performed. #213 also carries secondary-frequency experimental publisher changes. Keep both under review rather than merging overlapping predecessor branches #210/#212 individually.
 
 No browser/device test or production deployment asserted for this branch. 
+
+## Rolling rehearsal / pop-in 002 — December 18
+
+The owner explicitly prioritizes near-live alteration, editing, remixing and temporary pop-ins. The same collection editor now provides a 30/60/120/200-position rolling rehearsal, with independent per-station cursors within the active browser session, deterministic shuffle between windows, a temporary track or collection pop-in and explicit load into the existing review draft. Pop-in positions do not consume the underlying rotation. The pure planner accepts a protected prefix, but the rehearsal UI does not assert that any cue is protected or actually playing. The existing read-only published timeline is distinct.
+
+A composition edit resets the local rehearsal cursor; preserving an actual broadcaster cursor through concurrent edits requires an authoritative revision-aware adapter. Advancing a rehearsal is not an aircheck or actual playout progress. No live microphone, automatic publishing, audio mixing, cross-device persistence or new station mutation endpoint was implemented. Long pop-ins exceeding the selected window are refused, not truncated. The existing Night Shift-only authenticated track controls remain unchanged. Future live integration should use broadcaster-confirmed cue IDs, compare-and-swap revision checks, a protected buffer, atomic boundary adoption, interruption/return receipts, and a separate deliberate microphone/takeover path. Do not use a perpetual GitHub Actions job as the scheduler.
+
+Validation: six synthetic checks on the planner and a separate parse/recheck of both committed modules with 1,000-track rotation and protected-prefix/pop-in return. Added `tests/tower-collection-window.test.mjs` for Node regression runs; no CI or browser execution claimed in this pass.
