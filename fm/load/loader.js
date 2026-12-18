@@ -588,7 +588,7 @@ async function updateSession(){
  else if(error)log("Authentication: "+error.message);
 }
 db.auth.onAuthStateChange((_event,_session)=>{setTimeout(updateSession,0)});
-featureDesk=mountFeatureDesk({db,rows:()=>activeUser?known:[],onStatus:message=>log("Feature Desk: "+message)});
+featureDesk=mountFeatureDesk({db,owner:()=>activeUser?.id??null,rows:()=>activeUser?known:[],onStatus:message=>log("Feature Desk: "+message)});
 livingControl=mountLivingControl({db,rows:()=>activeUser?known:[],onStatus:message=>log("Living Control: "+message),onMetadataSaved:loadKnown});
 mountCloudReceipt();
 installProtonLogin({mount:$("proton-loader"),getClient:async()=>db,onSignedIn:updateSession});
