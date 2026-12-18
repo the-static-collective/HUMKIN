@@ -79,7 +79,7 @@ footer{padding:20px;text-align:center}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <script type="module" src="./loader.js"></script>
-</head>
+<link rel="stylesheet" href="../line/room.css"><script type="module" src="../line/room.mjs"></script></head>
 <body>
 <header class="topline"><a href="../" class="brand">HUMKIN <span>✳</span></a><span class="station-id">CREATOR / CRATE LOADER</span><a href="../" class="dj-link">← RADIO</a></header>
 <main>
@@ -247,6 +247,6 @@ footer{padding:20px;text-align:center}
 <p>For hundreds of WAVs, a desktop FFmpeg batch conversion is faster and more reliable than encoding on a phone. The repo also includes a local offline converter at <code>tools/humkin-radio-batch.py</code>. Make MP3s once, then select the resulting folder here. Direct R2 allows up to three parallel recordings (50 MiB each); interrupted batches can be resumed by reselecting the same folder or retrying errors. Individual PUTs restart on network failure.</p>
 <pre id="history" role="log" aria-live="polite">Ready.</pre>
 </section>
-</main>
+<details class="humkin-room" data-humkin-room data-operator></details></main>
 <footer><a href="../">← HUMKIN RADIO</a> · OWNER LOAD-IN v1 · NO TRACKING</footer>
 </body></html>
