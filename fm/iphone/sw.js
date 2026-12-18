@@ -1,13 +1,13 @@
 /* iOS14 Pocket Receiver: cache the application shell, never auto-cache music.
    Distinct namespace protects from the root HUMKIN service worker's cleanup. */
-var CACHE="pocketreceiver-shell-v1";
+var CACHE="pocketreceiver-shell-v2";
 var SHELL=[
   "./","./index.html","./iphone.css","./iphone.js","./compat.js",
   "./manifest.webmanifest","../../cover.jpg",
   "../scheduler.js","../autodj.js","../bumper-brain.js",
   "../art-library.js","../rotation-memory.js","../fair-rotation.js",
   "../clock-sync.js","../hosted-nowplaying.js","../chart-rotation.js",
-  "../radio.js"
+  "../r2-catalog.js","../radio.js"
 ];
 self.addEventListener("install",function(event){
   event.waitUntil(caches.open(CACHE).then(function(cache){return cache.addAll(SHELL);})
