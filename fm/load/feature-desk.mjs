@@ -235,7 +235,7 @@ export function mountFeatureDesk({db,rows,onStatus,owner=()=>null}){
  const librarySummary=document.createElement("summary");librarySummary.textContent="Albums, playlists & station composition";
  const libraryBody=document.createElement("div");libraryRoot.append(librarySummary,libraryBody);
  root.querySelector(".feature-board").before(libraryRoot);
- collectionDesk=mountCollectionLibrary({root:libraryBody,rows:approved,owner,getStation:()=>state.station,onLoad(ids){
+ collectionDesk=mountCollectionLibrary({root:libraryBody,rows:approved,owner,db,getStation:()=>state.station,onLoad(ids){
    if(state.busy)throw Error("Wait for the current draft operation.");
    if(state.ids.length&&!confirm("Replace the existing running order with this station composition?"))throw Error("Running order unchanged.");
    commitOrder(ids);
