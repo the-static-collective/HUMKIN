@@ -1,50 +1,13 @@
-name: HUMKIN garden pulse — generated CONTINUE
+name: humkin-garden-pulse (retired from Actions)
+# 2026-12-18: Retired after GitHub Actions acceptable-use review.
+# Previous implementation remains in Git history at blob 18ed693a6a3a09357cf40b760ab3705144c57a8e.
+# Operational automation must run on appropriate separately hosted infrastructure.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - AGENTS.md
-      - garden/intent.json
-      - .github/workflows/humkin-garden-pulse.yml
-  schedule:
-    - cron: '27 */2 * * *'
-permissions:
-  contents: write
+permissions: {}
 jobs:
-  pulse:
+  retired:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/checkout@v4
-        with:
-          repository: the-static-collective/GHoT
-          ref: main
-          path: .garden-tools
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Validate shared generator
-        run: PYTHONPATH=.garden-tools python -m unittest discover -s .garden-tools/garden/tests -v
-      - name: Refresh HUMKIN current-state view
-        run: python .garden-tools/garden/pulse.py pulse --owner the-static-collective --repo HUMKIN --intent garden/intent.json --out CONTINUE.md
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Validate Radio House bounded report generation
-        run: python3 -m unittest discover -s tests -p 'test_radio_house_pulse.py' -v
-      - name: Refresh Radio House source and branch inventory
-        run: python3 garden/radio_house_pulse.py --repo the-static-collective/HUMKIN
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit only changed source state
-        run: |
-          git add CONTINUE.md docs/CURRENT-SIGNAL.md docs/BRANCH-INVENTORY.md
-          if git diff --cached --quiet; then
-            echo "No meaningful source delta."
-            exit 0
-          fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(continuity): refresh source-linked HUMKIN handoff'
-          git push
+      - run: echo 'Retired; no operational automation runs here.'
