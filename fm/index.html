@@ -33,7 +33,7 @@
 <script defer src="./orchard/night-watch.js"></script>
 <script defer src="./orchard/bridge.js"></script>
 <script defer src="./orchard/night-watch-ui.js"></script>
-</head>
+<link rel="stylesheet" href="./line/room.css"><script type="module" src="./line/room.mjs"></script></head>
 <body>
 <header class="topline">
   <a class="brand" href="../" aria-label="HUMKIN album homepage">HUMKIN <span>✳</span></a>
@@ -129,7 +129,7 @@
  <div class="about-actions"><a href="./top42/" class="button">THE TOP 42 · RECORD LEAGUE ↗</a><a href="../" class="button">MUTANT POP · 12 SONGS ↗</a><a href="../releases/everywhere-near-you/" class="button">EVERYWHERE;NEAR YOU · 7 SONGS ↗</a><a href="../somewhere.html" class="button">PUT HUMKIN SOMEWHERE ↗</a><a href="../dj.html" class="button">THE DJ CRATE ↗</a></div>
  </div>
 </section>
-<section class="road-notes">
+<details class="humkin-room" data-humkin-room data-listener></details><section class="road-notes">
  <p class="eyebrow">ONE IMPORTANT DISTINCTION</p>
  <h2>RADIO VIBES,<br><em>REAL ENGINEERING.</em></h2>
  <p>Listen Live starts with Station One: the shared Acer broadcast delivered through Cloudflare R2/HLS. If necessary, it continues through Long Wave, then the original browser-clock rotation. These backups are not synchronized with Station One. Road Shuffle remains a personal rotation. Song and cover details must come from the actual selected source; the Acer now-playing metadata feed is a separate upcoming integration.</p>
