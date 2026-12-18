@@ -43,48 +43,85 @@ function showShelf(open){
     window.scrollTo(0,0);
   }
 }
-function buildShelf(){
-  if(!radio || !radio.albumCatalog)return false;
-  var all=radio.albumCatalog();
-  if(!all.length)return false;
-  var grouping=Object.create(null),names=[];
-  all.forEach(function(song){
+var shelfQuery=new URLSearchParams(location.search);
+var selectedAlbum=shelfQuery.get("album")||"",selectedTrack=shelfQuery.get("track")||"",libraryRequested=shelfQuery.has("library")||!!selectedAlbum;
+var latestCatalog=[];
+function shareRecording(album,id){
+  var u=new URL(location.pathname,location.origin);
+  u.searchParams.set("album",album);
+  if(id)u.searchParams.set("track",id);
+  var url=u.href;
+  var feedback=el("album-share-status");
+  function fallback(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){feedback.textContent="Link copied."},function(){window.prompt("Copy this listening link:",url)});
+    }else window.prompt("Copy this listening link:",url);
+  }
+  if(navigator.share){
+    navigator.share({title:album+" · HUMKIN",url:url}).catch(function(e){if(e.name!=="AbortError")fallback()});
+  }else fallback();
+}
+function shelfButton(label,handler){
+  var b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",handler);return b;
+}
+function playSelection(name,id){
+  if(!window.HUMKIN_RADIO||!window.HUMKIN_RADIO.playAlbum(name,id)){
+    el("album-share-status").textContent="This recording is not available right now.";return;
+  }
+  showShelf(false);el("current-title").scrollIntoView();
+}
+function renderShelf(){
+  var grouping=Object.create(null),names=[],search=el("album-search").value.trim().toLowerCase();
+  latestCatalog.forEach(function(song){
     var album=String(song.album||"HUMKIN RADIO").trim();
-    if(!grouping[album]){grouping[album]=[];names.push(album);}
+    if(!grouping[album]){grouping[album]=[];names.push(album)}
     grouping[album].push(song);
   });
   var first=["MUTANT POP","everywhere;near you"];
   names.sort(function(a,b){
+    if(a===selectedAlbum)return -1;if(b===selectedAlbum)return 1;
     var ai=first.indexOf(a),bi=first.indexOf(b);
     if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);
     return a.localeCompare(b);
   });
   albumList.textContent="";
+  if(selectedAlbum&&!grouping[selectedAlbum]){
+    addText(albumList,"p","That shared album is not in the available catalog. Explore the other records below.");
+  }
   names.forEach(function(name){
-    var songs=grouping[name],cover=picture(name,songs[0].artwork);
-    var button=document.createElement("button");
-    button.type="button";button.className="album-tile";
-    button.setAttribute("aria-label","Play "+name+"; "+songs.length+" tracks");
-    var img=document.createElement("img");
-    img.src=cover;img.alt="";img.width=67;img.height=67;img.loading="lazy";
-    img.addEventListener("error",function(){img.onerror=null;img.src=new URL("cover.jpg",root).href;});
-    button.appendChild(img);
-    var details=addText(button,"span","","info");
-    addText(details,"b",name);
-    addText(details,"small",songs.length+" "+(songs.length===1?"RECORDING":"RECORDINGS")+" · PLAY FROM START");
-    addText(button,"span","→","arrow");
-    button.addEventListener("click",function(){
-      if(!window.HUMKIN_RADIO || !window.HUMKIN_RADIO.playAlbum(name)){
-        el("playback-message").textContent="This album is not available on the dial right now.";
-        return;
-      }
-      showShelf(false);
-      el("current-title").scrollIntoView();
+    var songs=grouping[name];
+    if(search&&name.toLowerCase().indexOf(search)<0&&!songs.some(function(s){return String(s.title+" "+s.artist).toLowerCase().indexOf(search)>=0}))return;
+    var row=document.createElement("article");row.className="share-album";
+    var tile=document.createElement("div");tile.className="album-tile";
+    var img=document.createElement("img");img.src=picture(name,songs[0].artwork);img.alt="";img.width=67;img.height=67;img.loading="lazy";
+    img.addEventListener("error",function(){var fallback=new URL("cover.jpg",root).href;if(img.src!==fallback)img.src=fallback});
+    tile.appendChild(img);
+    var info=addText(tile,"span","","info");addText(info,"b",name);addText(info,"small",songs.length+" "+(songs.length===1?"recording":"recordings"));
+    row.appendChild(tile);
+    var actions=addText(row,"div","","share-actions");
+    actions.appendChild(shelfButton("Play album",function(){playSelection(name)}));
+    actions.appendChild(shelfButton("Share album",function(){shareRecording(name)}));
+    var details=document.createElement("details");addText(details,"summary","Track list");details.open=name===selectedAlbum;
+    var tracks=document.createElement("ol");
+    songs.forEach(function(song){
+      var li=document.createElement("li");
+      if(song.id===selectedTrack&&name===selectedAlbum)li.className="shared-track";
+      addText(li,"span",song.title+" — "+song.artist);
+      var a=addText(li,"div","","share-actions");a.appendChild(shelfButton("Play",function(){playSelection(name,song.id)}));a.appendChild(shelfButton("Share",function(){shareRecording(name,song.id)}));tracks.appendChild(li);
     });
-    albumList.appendChild(button);
+    details.appendChild(tracks);row.appendChild(details);albumList.appendChild(row);
   });
+  if(!albumList.children.length)addText(albumList,"p","No matching recordings.");
+}
+function buildShelf(){
+  if(!radio||!radio.albumCatalog)return false;
+  latestCatalog=radio.albumCatalog();
+  if(!latestCatalog.length)return false;
+  renderShelf();
+  if(libraryRequested){libraryRequested=false;showShelf(true)}
   return true;
 }
+el("album-search").addEventListener("input",renderShelf);
 function recordingChange(){
   var title=el("current-title").textContent.trim();
   var artist=el("current-artist").textContent.trim();
