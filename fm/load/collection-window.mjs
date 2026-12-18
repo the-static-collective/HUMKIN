@@ -39,3 +39,15 @@ export function planWindow(library,station,eligible,{limit=30,offset=0,seed=1,lo
  }
  return {station,items,nextOffset:offset+consumed,cycleSize:total,consumed};
 }
+
+// The two rehearsal cues are separate from the editable horizon.
+// They are not broadcaster receipts and must not enter the editable export.
+export function planDeskWindow(library,station,eligible,{editable=5,offset=0,seed=1,protectedIds=null,popIn=[]}={}){
+ if(![3,5,10,30,60,120,200].includes(editable))throw Error("Invalid editable horizon.");
+ if(protectedIds!==null&&(!Array.isArray(protectedIds)||protectedIds.length!==2||protectedIds.some(id=>typeof id!=="string")))throw Error("Expected exactly two protected rehearsal cues.");
+ const initial=protectedIds===null?planWindow(library,station,eligible,{limit:2,offset,seed}):null;
+ const locked=protectedIds??initial.items.map(x=>x.id);
+ const start=initial?.nextOffset??offset;
+ const draft=planWindow(library,station,eligible,{limit:editable,offset:start,seed,popIn});
+ return {...draft,protectedIds:locked,editableStart:start};
+}
