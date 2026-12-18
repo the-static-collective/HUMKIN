@@ -1,0 +1,18 @@
+# TOWER — Collection Library 001
+
+Source: extends the recovered TOWER 002 branch (#213, 1188184c1847db153c3cf9ae5e184c381062a821). Owner reports local individual-recording drag-and-drop worked well; multi-station physical testing remains unconfirmed.
+
+Open Crate Loader → Frequency builder → Albums, playlists & station composition. Unlock the existing owner session. Create an album or playlist from approved recording references, or seed an album from matching catalog tags. Album tags are not authoritative track ordering: current catalog projection does not supply track numbers, so review the title-sorted initial order. Edit collection membership and sequence, duplicate or rename; drag whole collection cards into the selected existing station, reorder by stable occurrence ID, choose ordered/shuffle and 0/1/2/3 repeat weight. Direct recordings are also permitted. The same collection can be referenced by multiple stations. Removing a reference does not delete media. Removing a collection referenced by a station is refused.
+
+Library and station compositions autosave in browser localStorage under the owner ID. JSON backup/restore is explicit, not cross-device sync or encrypted storage. Current owner catalog query retains its existing limit; not yet a complete 20,000-recording import. No new media uploads, database writes, account credentials, hosting or workflow required.
+
+Load station into running order produces a bounded explicit track sequence for the existing Tower review/export. A new shuffle is generated at load; the actual loaded draft is the reviewable sequence. Weights repeat entire sets, not long-run probabilities. The existing export limits are preserved: this adapter refuses over 200 positions and missing/unapproved items, never silently truncates. It does not bypass anti-repeat, rights, source verification or publication gates. Changing a collection does not change an already exported or on-air program. Large-library segmented rolling scheduling and cloud persistence are subsequent work.
+
+Review commands:
+`node --test tests/tower-collection-library.test.mjs`
+`node --check fm/load/collection-library.mjs`
+`node --check fm/load/feature-desk.mjs`
+
+Known predecessor merge issue: #213 head CI has nine successful workflows and a failed larger-HOUSE draft rehearsal (run 46041383030). The current catalog exceeds the pre-existing 500-entry Cloud Autopilot cap. No cap increase, policy waiver or publication performed. #213 also carries secondary-frequency experimental publisher changes. Keep both under review rather than merging overlapping predecessor branches #210/#212 individually.
+
+No browser/device test or production deployment asserted for this branch. 
