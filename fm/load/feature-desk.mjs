@@ -3,6 +3,7 @@
  * A draft is not a Cloud HOUSE program or an on-air receipt.
  */
 import {availableRecordings,buildPausedFeature,move} from "./feature-core.mjs";
+import {mountCollectionLibrary} from "./collection-library.mjs";
 import {editOrder,projectCues,formatOffset} from "./feature-order.mjs";
 import {mountRollingTimeline} from "./rolling-timeline.mjs";
 import {buildCloudHandoff,browserSha256,buildHouseCrate,checkedStation} from "./cloud-feature-handoff.mjs";
@@ -12,14 +13,14 @@ const byId=id=>document.getElementById(id);
 const weekdays=["SUN","MON","TUE","WED","THU","FRI","SAT"];
 const el=(tag,label)=>{const item=document.createElement(tag);if(label)item.textContent=label;return item;};
 
-export function mountFeatureDesk({db,rows,onStatus}){
+export function mountFeatureDesk({db,rows,onStatus,owner=()=>null}){
  const root=byId("feature-desk");
  if(!root)return;
  const state={ids:[],busy:false,station:"station-one"};
  const stationSelect=byId("feature-station");
  const draftFields=["feature-name","feature-start","feature-end","feature-cloud-date","feature-cloud-time"];
  const drafts=new Map();
- let revision=0,drag=null,undo=null;
+ let revision=0,drag=null,undo=null,collectionDesk=null;
  function clearDrag(){drag=null;root.querySelectorAll(".drop-target").forEach(n=>n.classList.remove("drop-target"));}
  function commitOrder(next){if(state.busy)return;if(next.length===state.ids.length&&next.every((id,i)=>id===state.ids[i]))return;undo=state.ids.slice();state.ids=next;renderLineup();}
  function applyDrop(token,slot){if(state.busy)return;try{commitOrder(editOrder(state.ids,token,slot,{station:state.station,revision,eligible:new Set(approved().map(r=>r.id))}));status("Draft order updated · no live schedule changed.");}catch(e){status(e.message);}finally{clearDrag();}}
@@ -44,7 +45,7 @@ export function mountFeatureDesk({db,rows,onStatus}){
    if(next===state.station)return;
    drafts.set(state.station,snapshot());state.station=next;undo=null;clearDrag();
    restore(drafts.get(next)||{ids:[],fields:{...initialFields,name:"","feature-name":""},days:["5"]});
-   renderChoices();renderLineup();status("Editing "+next+" only. Previous station draft retained in this tab.");
+   renderChoices();renderLineup();collectionDesk?.refresh();status("Editing "+next+" only. Previous station draft retained in this tab.");
  }
  function copyToStation(){
    if(state.busy||!state.ids.length)return;
@@ -229,6 +230,16 @@ export function mountFeatureDesk({db,rows,onStatus}){
  if(requested&&[...stationSelect.options].some(option=>option.value===requested)){
    stationSelect.value=requested;switchStation();
  }
+ const libraryRoot=document.createElement("details");
+ libraryRoot.open=true;
+ const librarySummary=document.createElement("summary");librarySummary.textContent="Albums, playlists & station composition";
+ const libraryBody=document.createElement("div");libraryRoot.append(librarySummary,libraryBody);
+ root.querySelector(".feature-board").before(libraryRoot);
+ collectionDesk=mountCollectionLibrary({root:libraryBody,rows:approved,owner,getStation:()=>state.station,onLoad(ids){
+   if(state.busy)throw Error("Wait for the current draft operation.");
+   if(state.ids.length&&!confirm("Replace the existing running order with this station composition?"))throw Error("Running order unchanged.");
+   commitOrder(ids);
+ }});
  mountRollingTimeline();
- return {refresh(){renderChoices();renderLineup()},hasDrafts(){return state.busy||state.ids.length>0||[...drafts.entries()].some(([id,d])=>id!==state.station&&d.ids.length>0)}};
+ return {refresh(){renderChoices();renderLineup();collectionDesk?.refresh()},hasDrafts(){return state.busy||state.ids.length>0||[...drafts.entries()].some(([id,d])=>id!==state.station&&d.ids.length>0)}};
 }
