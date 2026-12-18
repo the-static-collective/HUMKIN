@@ -79,3 +79,5 @@ main{padding:20px 19px 28px}
 @media(max-width:360px){.mast h1{font-size:34px}.mast .eyebrow{font-size:8px}.modes button{font-size:9px}.now h2{font-size:27px}.tabs .tab{font-size:9px}.deck{padding:13px 10px}}
 @media(min-width:560px){.tabs{border-left:1px solid #a49aa5;border-right:1px solid #a49aa5}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+
+#album-search{width:100%;box-sizing:border-box;padding:12px;border:1px solid currentColor;border-radius:8px;font:inherit;margin:8px 0}.share-album{padding:10px 0;border-bottom:1px solid currentColor}.share-actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.share-actions button{font:inherit;padding:8px 12px;cursor:pointer;border-radius:8px;border:1px solid currentColor}.share-album ol{padding-left:22px}.share-album li{padding:7px 0;overflow-wrap:anywhere}.shared-track{outline:2px solid currentColor;outline-offset:3px}

@@ -72,7 +72,7 @@ dialog input:not([type=checkbox]),dialog select{width:100%}
 <script defer src="../bumper-relations.js"></script>
 <script defer src="../bumper-brain.js"></script>
 <script type="module" src="./manager.js"></script>
-</head><body>
+<link rel="stylesheet" href="../line/room.css"><script type="module" src="../line/room.mjs"></script></head><body>
 <header class="topline"><a href="../" class="brand">HUMKIN <span>✳</span></a><span class="station-id">STATION MANAGER / PRIVATE</span><a href="../" class="dj-link">← RADIO</a></header>
 <main>
 <p class="eyebrow">BACKSTAGE · CONTROL DESK / 001</p>
@@ -229,7 +229,7 @@ dialog input:not([type=checkbox]),dialog select{width:100%}
 </div>
 </section>
 <p id="manager-msg" role="status" aria-live="polite"></p>
-</main>
+<details class="humkin-room" data-humkin-room data-operator></details></main>
 <dialog id="edit-dialog" aria-labelledby="edit-heading">
 <h2 id="edit-heading">Edit recording</h2>
 <p class="sub" id="edit-source"></p>
