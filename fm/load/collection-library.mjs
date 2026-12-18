@@ -1,3 +1,4 @@
+import {planWindow} from "./collection-window.mjs";
 // HUMKIN reusable collection library. Local draft only; existing owner export owns publication.
 export function blankLibrary(){return {version:1,collections:[],stations:{"station-one":[],"lo-fi":[],"mutant":[]}}}
 
@@ -54,12 +55,13 @@ export function mountCollectionLibrary({root,rows,owner,getStation,onLoad}){
  const input=(placeholder)=>{const n=el("input");n.placeholder=placeholder;n.setAttribute("aria-label",placeholder);return n};
  const line=(...nodes)=>{const n=el("div");n.className="row";n.append(...nodes);return n};
  let lib=blankLibrary(),key=null,chosen=null,blocked=false,query="",drag=null;
+ const rehearsals=new Map();
  const feedback=el("p");feedback.setAttribute("role","status");
  function message(t){feedback.textContent=t}
  function identity(){return owner()? "humkin.collection-library.v1."+owner():null}
  function load(){
   const next=identity();if(next===key)return;
-  key=next;chosen=null;blocked=false;lib=blankLibrary();
+  key=next;chosen=null;blocked=false;lib=blankLibrary();rehearsals.clear();
   if(key)try{const raw=localStorage.getItem(key);if(raw)lib=validateLibrary(JSON.parse(raw))}catch(e){blocked=true;message("Local library cannot be read. Existing data was not overwritten. Restore from a backup.")}
  }
  function save(next){
@@ -72,7 +74,7 @@ export function mountCollectionLibrary({root,rows,owner,getStation,onLoad}){
  const current=()=>lib.collections.find(c=>c.id===chosen);
  const label=(id,map)=>map.get(id)?.title||"Unavailable recording · "+id;
  function download(){const a=el("a");const url=URL.createObjectURL(new Blob([JSON.stringify(lib,null,2)],{type:"application/json"}));a.href=url;a.download="humkin-library-v1.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
- const restore=el("input");restore.type="file";restore.accept=".json,application/json";restore.setAttribute("aria-label","Restore library backup");restore.addEventListener("change",async()=>{const k=key;try{if(!k||!restore.files[0])return;const next=validateLibrary(JSON.parse(await restore.files[0].text()));if(k!==identity()||k!==key)throw Error("Owner session changed.");if(!confirm("Replace the local collection library and station drafts with this backup?"))return;localStorage.setItem(k,JSON.stringify(next));lib=next;blocked=false;chosen=null;render();message("Backup restored.")}catch(e){message(e.message)}finally{restore.value=""}});
+ const restore=el("input");restore.type="file";restore.accept=".json,application/json";restore.setAttribute("aria-label","Restore library backup");restore.addEventListener("change",async()=>{const k=key;try{if(!k||!restore.files[0])return;const next=validateLibrary(JSON.parse(await restore.files[0].text()));if(k!==identity()||k!==key)throw Error("Owner session changed.");if(!confirm("Replace the local collection library and station drafts with this backup?"))return;localStorage.setItem(k,JSON.stringify(next));lib=next;blocked=false;chosen=null;rehearsals.clear();render();message("Backup restored.")}catch(e){message(e.message)}finally{restore.value=""}});
  function dragSource(b,kind,ref){b.draggable=true;b.addEventListener("dragstart",e=>{drag={kind,ref,station:getStation(),key};e.dataTransfer.setData("text/plain","HUMKIN collection");e.dataTransfer.effectAllowed=kind==="entry"?"move":"copy"});b.addEventListener("dragend",()=>{drag=null})}
  function render(){
   load();root.replaceChildren(el("h3","Library · albums, playlists & stations"),feedback);
@@ -104,7 +106,21 @@ export function mountCollectionLibrary({root,rows,owner,getStation,onLoad}){
   board.style.minHeight="3em";board.style.border="1px dashed currentColor";board.style.padding="1em 1em 1em 2em";
   for(const [i,e] of lib.stations[station].entries()){const col=lib.collections.find(x=>x.id===e.ref);const li=el("li",e.kind==="collection"?(col.name+" · "+col.tracks.length+" songs"):label(e.ref,map));const handle=el("button","Drag");handle.type="button";dragSource(handle,"entry",e.id);li.addEventListener("dragover",ev=>{if(drag?.kind==="entry"&&drag.station===station&&drag.key===key){ev.preventDefault();ev.stopPropagation()}});li.addEventListener("drop",ev=>{if(drag?.kind!=="entry"||drag.station!==station||drag.key!==key)return;ev.preventDefault();ev.stopPropagation();const id=drag.ref;drag=null;try{change(n=>n.stations[station]=moveEntry(n.stations[station],id,e.id))}catch(err){message(err.message)}});li.append(line(handle,select([["ordered","Whole set / ordered"],["shuffle","Shuffle set"]],e.mode,v=>change(n=>{n.stations[station][i].mode=v})),select([["0","Off"],["1","1×"],["2","2×"],["3","3×"]],e.weight,v=>change(n=>{n.stations[station][i].weight=Number(v)})),button("↑",()=>change(n=>n.stations[station]=shift(n.stations[station],i,-1))),button("↓",()=>change(n=>n.stations[station]=shift(n.stations[station],i,1))),button("Remove",()=>change(n=>n.stations[station].splice(i,1)))));board.append(li)}
   if(!lib.stations[station].length)board.append(el("li","Drop collections here."));
-  right.append(board,button("Load station into running order",()=>{const ids=compileStation(lib,station,new Set(map.keys()),{limit:200,seed:crypto.getRandomValues(new Uint32Array(1))[0]});onLoad(ids);message("Loaded "+ids.length+" positions into the existing review draft. Nothing published.")}));cols.append(left,right);root.append(cols);
+  right.append(board);
+  const linked=new Set(lib.stations[station].filter(e=>e.kind==="collection").map(e=>e.ref));
+  const signature=JSON.stringify([lib.stations[station],lib.collections.filter(c=>linked.has(c.id)).map(c=>[c.id,c.tracks])]);
+  let rehearsal=rehearsals.get(station);
+  if(!rehearsal||rehearsal.signature!==signature){rehearsal={signature,offset:0,seed:crypto.getRandomValues(new Uint32Array(1))[0],popIn:[],limit:30};rehearsals.set(station,rehearsal)}
+  const panel=el("section");panel.append(el("h4","Rolling rehearsal · draft only"),el("p","Preview a bounded next window from an arbitrarily larger composition. Pop-ins are temporary and do not consume rotation positions. An edit resets this rehearsal cursor; it does not change the live station."));
+  const output=el("ol"),summary=el("p"),loadWindow=button("Load preview into running order",()=>{if(!preview)throw Error("No valid preview.");onLoad(preview.items.map(x=>x.id));message("Window loaded into review draft; not published.")});
+  const nextWindow=button("Rehearse following window",()=>{if(!preview||!preview.cycleSize)throw Error("No ongoing rotation.");rehearsal.offset=preview.nextOffset;rehearsal.popIn=[];showWindow()});
+  let preview=null;
+  function showWindow(){output.replaceChildren();preview=null;try{preview=planWindow(lib,station,new Set(map.keys()),{limit:rehearsal.limit,seed:rehearsal.seed,offset:rehearsal.offset,popIn:rehearsal.popIn});summary.textContent=preview.cycleSize+" rotation slots · rehearsal offset "+rehearsal.offset+" · "+preview.items.length+" upcoming draft positions";for(const x of preview.items)output.append(el("li",(x.kind==="pop-in"?"POP-IN · ":"")+label(x.id,map)));}catch(e){summary.textContent=e.message;}loadWindow.disabled=!preview;nextWindow.disabled=!preview?.cycleSize;}
+  const popChoices=[["","Choose a collection to pop in…"],...lib.collections.map(c=>[c.id,c.name+" ("+c.tracks.length+")"])];
+  const popSelect=select(popChoices,"",()=>{});
+  const popTrack=select([["","Or choose a recording…"],...available.map(r=>[r.id,String(r.title||r.id)])],"",()=>{});
+  panel.append(line(select([["30","30 tracks"],["60","60 tracks"],["120","120 tracks"],["200","200 tracks"]],rehearsal.limit,v=>{rehearsal.limit=Number(v);showWindow()}),button("Reset rehearsal",()=>{rehearsal.offset=0;rehearsal.popIn=[];showWindow()})),line(popSelect,button("Pop in collection",()=>{const c=lib.collections.find(x=>x.id===popSelect.value);if(!c?.tracks.length)throw Error("Choose a nonempty collection.");rehearsal.popIn=c.tracks.slice();showWindow()})),line(popTrack,button("Pop in recording",()=>{if(!map.has(popTrack.value))throw Error("Choose a recording.");rehearsal.popIn=[popTrack.value];showWindow()})),button("Cancel pop-in",()=>{rehearsal.popIn=[];showWindow()}),summary,output,line(loadWindow,nextWindow));showWindow();right.append(panel);
+  right.append(button("Load station into running order",()=>{const ids=compileStation(lib,station,new Set(map.keys()),{limit:200,seed:crypto.getRandomValues(new Uint32Array(1))[0]});onLoad(ids);message("Loaded "+ids.length+" positions into the existing review draft. Nothing published.")}));cols.append(left,right);root.append(cols);
  }
  render();return {refresh:render};
 }
