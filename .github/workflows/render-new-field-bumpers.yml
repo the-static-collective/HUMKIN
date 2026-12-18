@@ -1,47 +1,13 @@
-name: Render new HUMKIN field bumpers
+name: render-new-field-bumpers (retired from Actions)
+# 2026-12-18: Retired after GitHub Actions acceptable-use review.
+# Previous implementation remains in Git history at blob fe0882d5372d56056b253eab553dffa3c06ed293.
+# Operational automation must run on appropriate separately hosted infrastructure.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'fm/studio/recordings/humkin-signing-off-original.m4a'
-      - 'fm/studio/recordings/humkin-good-day-yall-original.m4a'
-      - '.github/workflows/render-new-field-bumpers.yml'
   workflow_dispatch:
-
-permissions:
-  contents: write
-
+permissions: {}
 jobs:
-  render:
+  retired:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install FFmpeg on the workflow runner
-        run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
-          fi
-      - name: Render original field takes as radio-ready MP3s
-        shell: bash
-        run: |
-          set -euo pipefail
-          ffmpeg -hide_banner -loglevel error -y -i fm/studio/recordings/humkin-signing-off-original.m4a \
-            -af 'highpass=f=72,acompressor=threshold=-22dB:ratio=1.8:attack=14:release=170,loudnorm=I=-17:TP=-1.5:LRA=12' \
-            -codec:a libmp3lame -b:a 96k -ar 44100 fm/studio/recordings/humkin-signing-off-field-radio.mp3
-          ffmpeg -hide_banner -loglevel error -y -i fm/studio/recordings/humkin-good-day-yall-original.m4a \
-            -af 'highpass=f=72,acompressor=threshold=-22dB:ratio=1.8:attack=14:release=170,loudnorm=I=-17:TP=-1.5:LRA=12' \
-            -codec:a libmp3lame -b:a 96k -ar 44100 fm/studio/recordings/humkin-good-day-yall-field-radio.mp3
-          ffprobe -v error -show_entries format=duration,size -of json fm/studio/recordings/humkin-signing-off-field-radio.mp3
-          ffprobe -v error -show_entries format=duration,size -of json fm/studio/recordings/humkin-good-day-yall-field-radio.mp3
-      - name: Commit converted recordings
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "humkin-field-cart-bot"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add fm/studio/recordings/humkin-signing-off-field-radio.mp3 fm/studio/recordings/humkin-good-day-yall-field-radio.mp3
-          if ! git diff --cached --quiet; then
-            git commit -m "Render two HUMKIN field bumpers for Studio audition"
-            git push origin HEAD:main
-          fi
+      - run: echo 'Retired; no operational automation runs here.'
