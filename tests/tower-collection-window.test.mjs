@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {planWindow} from "../fm/load/collection-window.mjs";
+import {planWindow,planDeskWindow} from "../fm/load/collection-window.mjs";
 const l={collections:[{id:"c",tracks:Array.from({length:1000},(_,i)=>"t"+i)}],stations:{"station-one":[{kind:"collection",ref:"c",weight:1,mode:"ordered"}],"lo-fi":[{kind:"track",ref:"p",weight:1,mode:"ordered"}],"mutant":[]}};
 const eligible=new Set([...l.collections[0].tracks,"p"]);
 const ids=x=>x.items.map(i=>i.id);
@@ -8,3 +8,5 @@ test("large station fits a rolling bounded window",()=>{const w=planWindow(l,"st
 test("protected prefix and pop-in do not consume base rotation",()=>{const w=planWindow(l,"station-one",eligible,{offset:30,limit:5,locked:["current"],popIn:["p"]});assert.deepEqual(ids(w),["current","p","t30","t31","t32"]);assert.equal(w.nextOffset,33);assert.deepEqual(w.items.map(x=>x.kind),["locked","pop-in","rotation","rotation","rotation"])});
 test("wrong station and unavailable material held",()=>{assert.throws(()=>planWindow(l,"bad",eligible));assert.throws(()=>planWindow(l,"station-one",eligible,{popIn:["missing"]}));assert.throws(()=>planWindow(l,"station-one",eligible,{limit:1,locked:["current"],popIn:["p"]}));assert.throws(()=>planWindow(l,"station-one",new Set(["p"])));assert.deepEqual(ids(planWindow(l,"lo-fi",eligible,{limit:2})),["p","p"])});
 test("shuffled windows retain a stable sequence across offsets",()=>{const s=JSON.parse(JSON.stringify(l));s.stations["station-one"][0].mode="shuffle";assert.deepEqual(ids(planWindow(s,"station-one",eligible,{limit:20,seed:55})).slice(10),ids(planWindow(s,"station-one",eligible,{limit:10,seed:55,offset:10})))});
+
+test("two protected cues are separate from the editable 3/5 window",()=>{const w=planDeskWindow(l,"station-one",eligible,{editable:3,popIn:["p"]});assert.deepEqual(w.protectedIds,["t0","t1"]);assert.deepEqual(ids(w),["p","t2","t3"]);assert.equal(w.nextOffset,4);const edited=JSON.parse(JSON.stringify(l));edited.collections[0].tracks.reverse();const next=planDeskWindow(edited,"station-one",eligible,{protectedIds:w.protectedIds,offset:0});assert.deepEqual(next.protectedIds,w.protectedIds);assert.equal(next.items.length,5);assert.equal(next.items[0].id,"t999");assert.throws(()=>planDeskWindow(l,"station-one",eligible,{editable:2}));});
