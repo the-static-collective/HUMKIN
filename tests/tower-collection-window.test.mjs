@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {planWindow} from "../fm/load/collection-window.mjs";
+const l={collections:[{id:"c",tracks:Array.from({length:1000},(_,i)=>"t"+i)}],stations:{"station-one":[{kind:"collection",ref:"c",weight:1,mode:"ordered"}],"lo-fi":[{kind:"track",ref:"p",weight:1,mode:"ordered"}],"mutant":[]}};
+const eligible=new Set([...l.collections[0].tracks,"p"]);
+const ids=x=>x.items.map(i=>i.id);
+test("large station fits a rolling bounded window",()=>{const w=planWindow(l,"station-one",eligible,{limit:30});assert.equal(w.cycleSize,1000);assert.equal(w.nextOffset,30);assert.equal(w.items.length,30);assert.deepEqual(ids(planWindow(l,"station-one",eligible,{offset:999,limit:3})),["t999","t0","t1"])});
+test("protected prefix and pop-in do not consume base rotation",()=>{const w=planWindow(l,"station-one",eligible,{offset:30,limit:5,locked:["current"],popIn:["p"]});assert.deepEqual(ids(w),["current","p","t30","t31","t32"]);assert.equal(w.nextOffset,33);assert.deepEqual(w.items.map(x=>x.kind),["locked","pop-in","rotation","rotation","rotation"])});
+test("wrong station and unavailable material held",()=>{assert.throws(()=>planWindow(l,"bad",eligible));assert.throws(()=>planWindow(l,"station-one",eligible,{popIn:["missing"]}));assert.throws(()=>planWindow(l,"station-one",eligible,{limit:1,locked:["current"],popIn:["p"]}));assert.throws(()=>planWindow(l,"station-one",new Set(["p"])));assert.deepEqual(ids(planWindow(l,"lo-fi",eligible,{limit:2})),["p","p"])});
+test("shuffled windows retain a stable sequence across offsets",()=>{const s=JSON.parse(JSON.stringify(l));s.stations["station-one"][0].mode="shuffle";assert.deepEqual(ids(planWindow(s,"station-one",eligible,{limit:20,seed:55})).slice(10),ids(planWindow(s,"station-one",eligible,{limit:10,seed:55,offset:10})))});
