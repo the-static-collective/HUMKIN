@@ -1,92 +1,13 @@
-name: HUMKIN Robot Desk — weekly audition batch
+name: robot-desk-auditions (retired from Actions)
+# 2026-12-18: Retired after GitHub Actions acceptable-use review.
+# Previous implementation remains in Git history at blob d36494f807f3b08be995fd947715c8b4e14c4b36.
+# Operational automation must run on appropriate separately hosted infrastructure.
 on:
-  push:
-    branches: [main]
-    paths:
-      - tools/generate-robot-drops.py
-      - .github/workflows/robot-desk-auditions.yml
   workflow_dispatch:
-    inputs:
-      count:
-        description: Distinct jokes in a manual batch
-        type: choice
-        required: true
-        default: "8"
-        options: ["4", "8"]
-      absurdity:
-        description: Human humor / absurdity level
-        type: choice
-        required: true
-        default: mix
-        options: [mix, plain, wry, strange, cosmic]
-      finish:
-        description: Audio finish quality
-        type: choice
-        required: true
-        default: mix
-        options: [mix, wire, warm, clear]
-      engines:
-        description: TTS voice generator
-        type: choice
-        required: true
-        default: all
-        options: [all, espeak, flite, festival]
-      compare:
-        description: Add same-joke voice and quality A/B previews
-        type: boolean
-        default: true
-  schedule:
-    # Monday at 13:00 UTC. All generated assets stay in review artifacts.
-    - cron: "0 13 * * 1"
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  render-private-drafts:
+  retired:
+    if: ${{ false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - name: Install offline synthesizer and encoder
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y espeak flite festival ffmpeg
-      - name: Render weekly variety or an owner-directed experimental batch
-        env:
-          HUMKIN_SEEDS_PUBLIC_KEY: sb_publishable_Bv9JuOctSQTmnE3O1dP8RA_MKRNSD-o
-          ROBOT_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.count || '12' }}
-          ROBOT_ABSURDITY: ${{ github.event_name == 'workflow_dispatch' && inputs.absurdity || 'mix' }}
-          ROBOT_FINISH: ${{ github.event_name == 'workflow_dispatch' && inputs.finish || 'mix' }}
-          ROBOT_ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engines || 'all' }}
-          ROBOT_COMPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.compare || github.event_name != 'workflow_dispatch' }}
-        run: |
-          engines="$ROBOT_ENGINE"
-          if [[ "$engines" == "all" ]]; then engines="espeak,flite,festival"; fi
-          flags=()
-          if [[ "$ROBOT_COMPARE" == "true" ]]; then flags+=(--compare); fi
-          python3 tools/generate-robot-drops.py --seed "$(date -u +%G-W%V)-${{ github.run_id }}" \
-            --count "$ROBOT_COUNT" --engines "$engines" \
-            --absurdity "$ROBOT_ABSURDITY" --finish "$ROBOT_FINISH" --cloud-approved \
-            "${flags[@]}" --out robot-auditions
-          python3 - <<'PY'
-          import json, os
-          data=json.load(open("robot-auditions/audition-manifest.json"))
-          count=int(os.environ["ROBOT_COUNT"])
-          engine=os.environ["ROBOT_ENGINE"]
-          engines=3 if engine=="all" else 1
-          compare=os.environ["ROBOT_COMPARE"]=="true"
-          assert len(data["items"])==count+(engines*3 if compare else 0)
-          assert all(x["approval"].startswith("REVIEW") for x in data["items"])
-          originals=[x for x in data["items"] if x["group"]=="weekly-original"]
-          assert len(originals)==count
-          if os.environ["ROBOT_ABSURDITY"]!="mix":
-              assert {x["absurdity"] for x in originals}=={os.environ["ROBOT_ABSURDITY"]}
-          elif count>=4:
-              assert {x["absurdity"] for x in originals}=={"plain","wry","strange","cosmic"}
-          PY
-      - name: Store drafts for manual listening only
-        uses: actions/upload-artifact@v4
-        with:
-          name: humkin-robot-audition-${{ github.run_number }}
-          path: robot-auditions/
-          retention-days: 30
-          if-no-files-found: error
+      - run: echo 'Retired; no operational automation runs here.'
