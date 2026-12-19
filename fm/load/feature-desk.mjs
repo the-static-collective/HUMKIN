@@ -1,3 +1,4 @@
+import {mountCollectionLibrary} from "./collection-library.mjs";
 /* TOWER LIVING CRATE — ordered feature drafts, from the existing Crate Loader.
  * Saves an owner-only PAUSED recurring program through the established RLS table.
  * A draft is not a Cloud HOUSE program or an on-air receipt.
@@ -10,7 +11,7 @@ const byId=id=>document.getElementById(id);
 const weekdays=["SUN","MON","TUE","WED","THU","FRI","SAT"];
 const el=(tag,label)=>{const item=document.createElement(tag);if(label)item.textContent=label;return item;};
 
-export function mountFeatureDesk({db,rows,onStatus}){
+export function mountFeatureDesk({db,rows,onStatus,owner=()=>null}){
  const root=byId("feature-desk");
  if(!root)return;
  const state={ids:[],busy:false};
@@ -158,7 +159,8 @@ export function mountFeatureDesk({db,rows,onStatus}){
    span.append(checkbox,document.createTextNode(" "+name));
    byId("feature-days").append(span);
  });
+ const libraryRoot=document.createElement('details');libraryRoot.id='collection-library';if(location.hash==='#collection-library')libraryRoot.open=true;window.addEventListener('hashchange',()=>{if(location.hash==='#collection-library'){libraryRoot.open=true;libraryRoot.scrollIntoView({block:'start'})}});const summary=document.createElement('summary');summary.textContent='Collection library · publish albums';const body=document.createElement('div');libraryRoot.append(summary,body);byId('feature-save').closest('section')?.after(libraryRoot);if(!libraryRoot.isConnected)byId('feature-save').parentElement.after(libraryRoot);const library=mountCollectionLibrary({root:body,rows:approved,owner,db,getStation:()=> 'station-one',onLoad(ids){if(state.busy)throw Error('Editor busy');if(!confirm('Replace review running order?'))throw Error('Cancelled');state.ids=ids.slice();renderLineup()}});
  renderChoices();renderLineup();
  status("Private editor. Only approved tracks are selectable. Save is PAUSED, never on air.");
- return {refresh(){renderChoices();renderLineup()}};
+ return {refresh(){renderChoices();renderLineup();library.refresh()}};
 }

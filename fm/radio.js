@@ -714,14 +714,22 @@ function albumCatalog(){
     artwork:t.artwork||fileUrl("cover.jpg",root)
   }));
 }
+function playRelease(name,ids,position=0){
+ if(!Array.isArray(ids)||!ids.length||ids.length>200||!Number.isInteger(position)||position<0||position>=ids.length)return false;
+ const options=ids.map(id=>tracks.findIndex(t=>t.id==='crate-'+id&&t.kind==='song'));if(options.some(i=>i<0))return false;
+ return startAlbum(name,options,position);
+}
 function playAlbum(name,firstId){
   if(typeof name!=="string"||!name)return false;
   const options=tracks.map((t,i)=>t.kind!=="bumper"&&t.album===name?i:-1).filter(i=>i>=0);
   if(!options.length)return false;
+  const requested=firstId?options.findIndex(i=>tracks[i].id===firstId):0;
+  return startAlbum(name,options,Math.max(0,requested));
+}
+function startAlbum(name,options,position){
   mode="album";order=[];pendingClockJoin=null;resetRate();warmSignal.setPlayback(false);
   albumQueue=options;
-  const requested=firstId?options.findIndex(i=>tracks[i].id===firstId):0;
-  albumCursor=Math.max(0,requested);
+  albumCursor=position;
   updateModeUI();
   showTrack(albumQueue[albumCursor]);
   setTrackSource(albumQueue[albumCursor],0,true);
@@ -1127,7 +1135,7 @@ window.HUMKIN_RADIO=Object.freeze({tuneAt,seededShuffle,changeMode,
   startRoadShuffleFromLive,startSameTimeFallback,stopBrowserAudio,
   playSpotlightToLive,
   get ready(){return tracks.length>0;},
-  playAlbum,albumCatalog,
+  playAlbum,playRelease,albumCatalog,
   get state(){return {mode,index,cycle,cursor,tracks:tracks.length,
     programs:programs.length,bumperEvery:stationSettings.bumper_every,
     hourWindowMs:shufflePolicy?.WINDOW_MS||3600000,warmSignal:warmSignal.status(),

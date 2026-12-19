@@ -44,8 +44,26 @@ function showShelf(open){
   }
 }
 var shelfQuery=new URLSearchParams(location.search);
-var selectedAlbum=shelfQuery.get("album")||"",selectedTrack=shelfQuery.get("track")||"",libraryRequested=shelfQuery.has("library")||!!selectedAlbum;
-var latestCatalog=[];
+var selectedAlbum=shelfQuery.get("album")||"",selectedTrack=shelfQuery.get("track")||"",libraryRequested=shelfQuery.has("library")||!!selectedAlbum||shelfQuery.has("release");
+var latestCatalog=[], releases=[],releaseError="",releaseRequested=shelfQuery.get("release");
+function loadReleases(){
+ fetch("https://kbhqacsdvjsstzyplqij.supabase.co/rest/v1/humkin_public_releases?select=id,title,track_ids,published_at&order=published_at.desc&limit=100",{headers:{apikey:"sb_publishable_Bv9JuOctSQTmnE3O1dP8RA_MKRNSD-o"}}).then(function(r){if(!r.ok)throw Error("Release catalog unavailable");return r.json()}).then(function(rows){releases=rows;if(releaseRequested&&/^[0-9a-f-]{36}$/i.test(releaseRequested)&&!rows.some(function(r){return r.id===releaseRequested})){return fetch("https://kbhqacsdvjsstzyplqij.supabase.co/rest/v1/humkin_public_releases?select=id,title,track_ids,published_at&id=eq."+encodeURIComponent(releaseRequested),{headers:{apikey:"sb_publishable_Bv9JuOctSQTmnE3O1dP8RA_MKRNSD-o"}}).then(function(r){if(!r.ok)throw Error("Shared release unavailable");return r.json()}).then(function(extra){releases=extra.concat(rows);renderShelf()})}renderShelf()}).catch(function(e){releaseError=e.message;renderShelf()});
+}
+function renderReleases(search){
+ if(releaseError)addText(albumList,"p",releaseError);
+ var rows=releases.slice().sort(function(a,b){return Number(b.id===releaseRequested)-Number(a.id===releaseRequested)});
+ if(releaseRequested&&!rows.some(function(r){return r.id===releaseRequested}))addText(albumList,"p","Shared release not loaded or unavailable.");
+ rows.forEach(function(r){
+ if(search&&r.title.toLowerCase().indexOf(search)<0)return;
+ var row=document.createElement("article");row.className="share-album";
+ addText(row,"h3",r.title);addText(row,"small","Published release · "+r.track_ids.length+" tracks");
+ var play=function(i){if(!radio.playRelease(r.title,r.track_ids,i)){el("album-share-status").textContent="One or more recordings are unavailable. Release order has not been changed.";return}showShelf(false)};
+ row.appendChild(shelfButton("Play release",function(){play(0)}));
+ row.appendChild(shelfButton("Share release",function(){var u=new URL(location.pathname,location.origin);u.searchParams.set("release",r.id);if(navigator.share)navigator.share({title:r.title,url:u.href}).catch(function(){});else window.prompt("Copy release link",u.href)}));
+ var ol=document.createElement("ol");r.track_ids.forEach(function(id,i){var t=latestCatalog.find(function(x){return x.id==="crate-"+id});var li=addText(ol,"li",t?t.title:"Unavailable recording");li.appendChild(shelfButton("Play",function(){play(i)}))});row.appendChild(ol);albumList.appendChild(row);
+ });
+}
+loadReleases();
 function shareRecording(album,id){
   var u=new URL(location.pathname,location.origin);
   u.searchParams.set("album",album);
@@ -85,6 +103,7 @@ function renderShelf(){
     return a.localeCompare(b);
   });
   albumList.textContent="";
+  renderReleases(search);
   if(selectedAlbum&&!grouping[selectedAlbum]){
     addText(albumList,"p","That shared album is not in the available catalog. Explore the other records below.");
   }

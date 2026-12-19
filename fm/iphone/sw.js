@@ -1,6 +1,6 @@
 /* iOS14 Pocket Receiver: cache the application shell, never auto-cache music.
    Distinct namespace protects from the root HUMKIN service worker's cleanup. */
-var CACHE="pocketreceiver-shell-v2";
+var CACHE="pocketreceiver-shell-v3";
 var SHELL=[
   "./","./index.html","./iphone.css","./iphone.js","./compat.js",
   "./manifest.webmanifest","../../cover.jpg",
