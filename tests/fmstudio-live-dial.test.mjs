@@ -129,3 +129,66 @@ test("single native audio element retunes, pauses, stops and never uses the ifra
     globalThis.fetch = oldFetch;
   }
 });
+
+// Exercise the actual homepage adapter without a CDN or live station.
+test("homepage keeps a single deck across cloud handoff, shuffle and stop", async () => {
+  const old = {Audio:globalThis.Audio, document:globalThis.document, window:globalThis.window, fetch:globalThis.fetch};
+  const items = new Map(), decks = [];
+  class Element {
+    constructor(id) { this.dataset = {}; this.id = id; }
+    setAttribute(k,v) { this[k] = v; }
+    getAttribute(k) { return this[k]; }
+    querySelector(name) { return el(this.id+name); }
+    addEventListener() {}
+  }
+  function el(id) {
+    if (!items.has(id)) items.set(id, new Element(id));
+    return items.get(id);
+  }
+  const buttons = ["one","night","road"].map(id => {
+    const b = el("station-"+id); b.dataset.tune=id; return b;
+  });
+  globalThis.document = {
+    hidden:false, readyState:"complete", baseURI:"https://humkin.abundent.org/",
+    getElementById:el, querySelector:el, addEventListener(){},
+    querySelectorAll:()=>buttons
+  };
+  globalThis.window = {addEventListener(){}};
+  globalThis.Audio = class extends FakeAudio { constructor(){super();decks.push(this);} };
+  globalThis.fetch = async url => ({
+    ok:true, text:async()=>"#EXTM3U", json:async()=>String(url).endsWith("rotation.json")
+      ? JSON.parse(readFileSync("fm/rotation.json","utf8"))
+      : {on_air:true, track:{id:"cloud-id",title:"Cloud song"}}
+  });
+  try {
+    await import("../home.mjs");
+    assert.equal(decks.length,1);
+    const audio = decks[0];
+    assert.equal(audio.src,"");
+    buttons[0].onclick();
+    assert.equal(audio.src,streamForStation("station-one").hls);
+    audio.dispatch("error");
+    assert.match(audio.src,/\/autopilot\/station-one\/live\.m3u8$/);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(el("state").textContent,"Cloud schedule");
+    assert.equal(el("song").textContent,"Cloud song");
+    audio.dispatch("error");
+    assert.equal(audio.src,streamForStation("station-one").longwave);
+    buttons[2].onclick();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(audio.src,/\.mp3$/);
+    assert.equal(el("state").textContent,"Road Shuffle");
+    const before = audio.src;
+    el("next").onclick();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.notEqual(audio.src,before);
+    buttons[1].onclick();
+    audio.dispatch("error");
+    assert.equal(el("state").textContent,"Off air · Retry");
+    assert.equal(decks.length,1);
+  } finally {
+    el("stop").onclick?.();
+    Object.assign(globalThis, old);
+  }
+  assert.equal(decks[0].src,"");
+});

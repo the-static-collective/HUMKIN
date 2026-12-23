@@ -1,0 +1,131 @@
+*{box-sizing:border-box}
+:root{--bg:#17141e;--cream:#fff3df;--gold:#ffbb78;--light:#d5c9cd;--line:#fff0dc28;color-scheme:dark;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--cream);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+body:has(#player:not([hidden])){padding-bottom:110px}
+a,button{color:inherit;cursor:pointer;text-decoration:none}
+button{font:inherit;font-weight:650;background:none;border:0;padding:0}
+a:hover,button:hover{color:var(--gold)}
+:focus-visible{outline:3px solid #ffc484;outline-offset:4px}
+[hidden],.defs,.mobile{display:none!important}
+svg{width:1.25em;height:1.25em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(87%,1260px);margin-inline:auto}
+.bar,nav,.brand,.tip-jar-link,.actions,.actions button,.kicker,.heading,.heading a,footer,.releases a,#player button,label{display:flex;align-items:center}
+header{border-bottom:1px solid var(--line)}
+header .bar{height:80px;justify-content:space-between}
+.brand{font:900 25px/1 Georgia,serif;letter-spacing:-1.7px;gap:8px}
+.brand svg{color:var(--gold);width:34px;height:34px}
+nav{gap:clamp(24px,3.4vw,60px);font-weight:600;font-size:15px}
+nav span{margin-left:3px;color:var(--gold)}
+.tip-jar-link{gap:9px;border:1px solid #ffbb7880;border-radius:32px;padding:9px 19px;font-size:14px;font-weight:650}
+.tip-jar-link svg{color:var(--gold)}
+.hero{position:relative;isolation:isolate;background:#1c1725;overflow:hidden;border-bottom:1px solid var(--line)}
+.scene{position:absolute;inset:0 0 0 auto;width:67%;z-index:-1;background:linear-gradient(to right,#1c1725,transparent 49%),linear-gradient(0deg,#17141e96,transparent 24%),url('./postcards/rainy-song.webp') 52% 44%/cover no-repeat}
+.intro{padding:clamp(58px,5.4vw,98px) 0 clamp(60px,6vw,105px)}
+.kicker,small{font:700 12px/1.4 Consolas,"Courier New",monospace;letter-spacing:1.7px;text-transform:uppercase;color:var(--gold)}
+.kicker{gap:12px}
+.kicker svg{width:26px;height:24px}
+h1{position:relative;width:max-content;font:900 clamp(82px,8.58vw,139px)/.9 Georgia,"Times New Roman",serif;letter-spacing:-.065em;margin:.18em 0 0 -.045em;padding-bottom:.63em}
+h1 em{position:absolute;bottom:.02em;right:.03em;font:italic 700 .86em/.97 Georgia,serif;letter-spacing:-.088em;color:var(--gold);transform:rotate(-8deg);text-shadow:0 3px #271a24}
+h1 em:after{content:"";position:absolute;left:3%;bottom:-.23em;width:110%;height:.24em;border-radius:50%;border-top:.04em solid;transform:rotate(3deg)}
+.tag{font:italic clamp(23px,2.15vw,34px)/1.25 Georgia,serif;letter-spacing:-.03em;margin:1.08em 0}
+.actions{gap:14px}
+.actions button,.round{justify-content:center;background:#1c1725a8;min-height:56px;border:1px solid #fff3df80;gap:11px;border-radius:40px;padding:0 26px;font-size:17px}
+.actions .gold,.gold{color:var(--bg);background:var(--gold);border-color:transparent}
+.gold:hover{color:var(--bg);background:#ffd2a0}
+.block{padding:42px 0 48px}
+.block+.block{border-top:1px solid var(--line)}
+.heading{justify-content:space-between;gap:12px;margin-bottom:22px}
+h2{font:700 clamp(30px,2.9vw,48px)/1 Georgia,serif;letter-spacing:-.055em}
+.heading a{gap:9px;color:var(--gold);font-size:15px;font-weight:600}
+.heading a:hover{text-decoration:underline}
+.tiles,.releases,.links{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{position:relative;overflow:hidden;text-align:left;isolation:isolate;border:1px solid var(--line);border-radius:16px;background-color:var(--tile);padding:25px 7%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:175px}
+.tile:before{content:"";position:absolute;inset:0 0 0 27%;background:linear-gradient(90deg,var(--tile),transparent 85%),var(--art) center 53%/cover;z-index:-1}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(30deg,#110e1980,transparent 70%);z-index:-1}
+.one{--tile:#502b35;--art:url('./postcards/rose-mary.webp')}
+.night{--tile:#292540;--art:url('./postcards/basil.webp')}
+.road{--tile:#384942;--art:url('./postcards/thyme.webp')}
+.tile small{color:var(--cream);font-size:11px;letter-spacing:1.25px;text-shadow:0 1px 5px #17141e}
+strong{display:block;font:700 clamp(26px,2.4vw,41px)/1.08 Georgia,serif;letter-spacing:-.045em}
+.tile strong{margin:7px 0 20px;text-shadow:0 1px 12px #17141e}
+.tile i{border-radius:50%;width:38px;height:38px;background:var(--cream);display:grid;place-items:center;color:var(--bg);font-size:13px}
+.tile:hover,.tile[aria-pressed=true]{border-color:var(--gold);color:var(--cream)}
+.tile:hover i,.tile[aria-pressed=true] i{background:var(--gold)}
+.releases{grid-template-columns:1fr 1fr}
+.releases a{gap:6%;color:var(--light);font-size:14px}
+.releases strong{color:var(--cream);margin-bottom:10px}
+.releases a:hover strong{color:var(--gold)}
+.releases img{width:32%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.links{grid-template-columns:repeat(4,1fr);gap:30px}
+h3{font-size:16px;margin-bottom:12px;color:var(--gold)}
+.links a{display:block;padding:6px 0;font-size:15px;color:var(--light)}
+.links a:hover{color:var(--cream);text-decoration:underline}
+footer{border-top:1px solid var(--line);padding:26px 0 32px;gap:24px;font-size:14px}
+footer .brand{margin-right:auto;font-size:20px}
+dialog{width:min(1120px,95vw);padding:0 3%;background:#211d2a;color:var(--cream);border:1px solid var(--line);border-radius:20px}
+dialog::backdrop{background:#0f0b13ce}
+dialog .block{width:100%;padding-top:22px}
+dialog .heading{position:sticky;top:0;background:#211d2a;padding:12px 0}
+body:has(dialog[open]){overflow:hidden}
+#player{position:fixed;bottom:0;left:0;width:100%;z-index:2;background:#272131;box-shadow:0 -10px 42px #100e1555;border-top:1px solid #ffbb7866;padding:15px 0 calc(15px + env(safe-area-inset-bottom))}
+#player .bar{gap:18px}
+#player button{min-height:44px;min-width:44px;justify-content:center}
+.round{padding:0;width:52px;height:52px;flex:none}
+#player img{width:56px;height:56px;object-fit:cover;border-radius:7px}
+.info{flex:1;min-width:0}
+.info strong{font:600 18px/1.4 "Segoe UI",sans-serif;letter-spacing:0}
+.info small,.info strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#stop{font-size:26px}
+label{font-size:13px;gap:8px}
+input{accent-color:var(--gold);width:100px}
+@media(max-width:920px){
+ .wrap{width:91%}
+ .links{grid-template-columns:repeat(2,1fr)}
+ .tiles{gap:12px}
+ .tile small{font-size:10px;letter-spacing:.5px}
+ .tile strong{font-size:24px}
+ .scene{width:65%;background-position:55% center}
+ .actions button{font-size:16px;padding-inline:19px}
+ .intro{padding-block:55px}
+ #player label{display:none}
+}
+@media(max-width:740px){
+ nav{display:none}
+ header .bar{height:64px;gap:18px}
+ .mobile{display:flex!important;padding:11px 0 11px 6px}
+ .tip-jar-link{margin-left:auto;font-size:13px;padding:7px 13px}
+ .brand{font-size:21px}
+ .brand svg{width:28px;height:28px}
+ .scene{inset:0 0 auto;width:100%;height:clamp(300px,82vw,425px);background:linear-gradient(0deg,#1c1725 1%,transparent 57%),url('./postcards/rainy-song.webp') center 40%/cover}
+ .intro{padding:clamp(204px,55vw,297px) 0 32px;text-align:center}
+ .kicker{justify-content:center;gap:7px;font-size:10px;letter-spacing:1.35px;text-shadow:0 1px 4px #17141e}
+ .kicker svg{width:20px}
+ h1{font-size:clamp(58px,18vw,92px);margin:.13em auto 0}
+ .actions{gap:10px;justify-content:center}
+ .actions button{font-size:15px;gap:7px;min-height:50px;padding:0 17px}
+ .tag{margin:1em 0}
+ .tiles,.releases{grid-template-columns:1fr}
+ .tile{min-height:118px;padding:25px 6%}
+ .tile strong{margin:6px 0 0;font-size:28px}
+ .tile i{position:absolute;right:6%}
+ .heading a{font-size:13px}
+ .block{padding:30px 0}
+ .heading{margin-bottom:17px}
+ .releases img{max-width:118px}
+ footer{flex-wrap:wrap;gap:14px}
+ footer .brand{width:100%}
+ #player .bar{gap:6px;width:96%}
+ #player img{width:39px;height:39px}
+ .round{width:44px;height:44px}
+ .info strong{font-size:15px}
+ .info small{font-size:10px;letter-spacing:.6px}
+ #return{font-size:12px;max-width:44px}
+ #stop{min-width:32px!important}
+ .links{gap:18px}
+ .links a{font-size:14px;padding-block:8px}
+}
+@media(max-width:370px){.actions button{padding:0 12px;font-size:14px}#player img{display:none}.heading a{gap:3px}.heading h2{font-size:26px}}
+
+.releases a,.releases span,.links section{min-width:0;overflow-wrap:anywhere}
+@media(max-width:440px){.releases strong{font-size:clamp(18px,5.6vw,24px)}}

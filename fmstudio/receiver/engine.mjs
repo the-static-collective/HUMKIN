@@ -1,7 +1,7 @@
 /* Native, single-audio-element HUMKIN receiver. Station ID selects sound; skins never do. */
 import {parseHlsCues, safeArt, streamForStation, trackAt} from "./core.mjs";
 
-export function createReceiver(audio, onUpdate = () => {}) {
+export function createReceiver(audio, onUpdate = () => {}, resolveStream = streamForStation) {
   let token = 0, hls = null, interval = null, cueSheet = null, lastProgress = 0;
   let wanted = false, deferredError = false, metadataBusy = false;
   const state = {stationId: null, mode: "idle", playing: false, status: "Ready to tune", track: null};
@@ -24,7 +24,9 @@ export function createReceiver(audio, onUpdate = () => {}) {
     if (!wanted || !active(n)) return;
     try {
       const started = audio.play();
-      if (started?.catch) started.catch(() => {
+      if (started?.catch) started.catch(error => {
+        // Source swaps and media failures have their own transport events.
+        if (error?.name && error.name !== "NotAllowedError") return;
         if (active(n) && wanted) emit({status: "Tap Play or the audio controls to start."});
       });
     } catch {
@@ -37,8 +39,8 @@ export function createReceiver(audio, onUpdate = () => {}) {
     emit({mode: "unavailable", playing: false, track: null, status: message});
   }
   function fallback(n) {
-    if (!active(n) || state.mode !== "hls") return;
-    const urls = streamForStation(state.stationId);
+    if (!active(n) || !wanted || state.mode !== "hls") return;
+    const urls = resolveStream(state.stationId);
     clearTransport();
     if (!urls.longwave) {
       unavailable("This frequency is not broadcasting audio. Try again when it returns.");
@@ -64,7 +66,7 @@ export function createReceiver(audio, onUpdate = () => {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
     try {
-      const result = await fetch(streamForStation(state.stationId).hls,
+      const result = await fetch(resolveStream(state.stationId).hls,
         {cache: "no-store", signal: controller.signal});
       if (!result.ok) return;
       const text = await result.text();
@@ -79,11 +81,11 @@ export function createReceiver(audio, onUpdate = () => {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
     try {
-      const result = await fetch(streamForStation(state.stationId).status,
+      const result = await fetch(resolveStream(state.stationId).status,
         {cache: "no-store", signal: controller.signal});
       if (!result.ok) return;
       const data = await result.json();
-      if (active(n) && state.mode === "hls" && data?.on_air === false) fallback(n);
+      if (!document.hidden && active(n) && state.mode === "hls" && data?.on_air === false) fallback(n);
     } catch { /* A failed status check cannot prove the transmitter is down. */ }
     finally { clearTimeout(timeout); }
   }
@@ -94,7 +96,7 @@ export function createReceiver(audio, onUpdate = () => {}) {
     else if (!document.hidden) void refreshCues(n);
   }
   function tune(stationId) {
-    const urls = streamForStation(stationId);
+    const urls = resolveStream(stationId);
     ++token; const n = token;
     wanted = true;
     emit({mode: "idle", playing: false, stationId, track: null, status: "Tuning…"});
