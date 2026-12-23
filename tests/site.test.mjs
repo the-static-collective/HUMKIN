@@ -2,7 +2,17 @@ import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 const text=p=>readFileSync(p,"utf8");
-const html=text("index.html");
+const html=text("mutant-pop.html");
+const home=text("index.html");
+for(const link of ["mutant-pop.html","fm/","fmstudio/","fm/night-shift/","tower/","support.html","dj.html","somewhere.html"])
+  assert(home.includes('href="./'+link+'"'),"Missing home link: "+link);
+for(const match of home.matchAll(/href="\.\/([^"#?]+)/g)){
+  const path=match[1];
+  assert(existsSync(path.endsWith("/")?path+"index.html":path), "Missing destination: "+path);
+}
+for(const value of ["one","night","road"]) assert(home.includes('data-tune="'+value+'"'));
+assert(home.includes("p.has('track')") && home.includes("p.has('mix')"));
+assert(text("sw.js").includes('"./mutant-pop.html"'));
 const pageIds=new Set([...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]));
 const scripts=["player.js","gifts.js","signup.js","offline.js","sw.js"];
 for(const file of scripts){
@@ -12,13 +22,13 @@ for(const file of scripts){
     if(match[1]!=="source-link")assert(pageIds.has(match[1]),file+": missing #"+match[1]);
   }
 }
-// Walmart pitch gate: keep the full-album player as the home page.
+// The full record and all its controls stay at the dedicated album URL.
 const station=text("somewhere.html");
-assert(html.includes("<title>HUMKIN — MUTANT POP | Free full album</title>"),"Home page must remain the full album for Walmart submissions");
-assert(html.includes('id="album-heading"')&&html.includes('id="play-album"')&&html.includes('id="audio"'),"Homepage player must remain intact");
+assert(html.includes("<title>HUMKIN — MUTANT POP | Free full album</title>"),"The original album title must be preserved");
+assert(html.includes('id="album-heading"')&&html.includes('id="play-album"')&&html.includes('id="audio"'),"Album player must remain intact");
 assert(html.includes('href="./somewhere.html"'),"Home must link to a separate distribution station");
 assert(station.includes("Put HUMKIN Somewhere — Free Music Distribution Station"),"Distribution station must retain its own standalone HTML page");
-assert(station.includes('href="./"'),"The station needs a route back to the main album page");
+assert(station.includes('href="./"'),"The station needs a route back to the home page");
 // A future listener must be able to find the optional donation doorway without
 // buying music, disturbing playback, or depending on a hidden footer link.
 assert(html.includes('href="./support.html" class="tip-jar-link"'),"Home nav must expose the tip jar");

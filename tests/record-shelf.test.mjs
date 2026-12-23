@@ -13,14 +13,14 @@ for(const album of catalog.albums) {
   assert(album.title && album.detail,'a released record needs an actual title and description');
   const prefix=album.id==='mutant-pop'?'/':`/releases/${album.id}/`;
   assert.equal(album.manifest,`${prefix}tracks.json`);
-  assert.equal(album.page,prefix);
+  assert.equal(album.page,album.id==='mutant-pop'?'/mutant-pop.html':prefix);
   assert.equal(album.cover,`${prefix}cover.jpg`);
   for(const address of [album.manifest,album.cover,album.page]) {
     assert(!address.includes('..') && !address.includes('?') && !address.includes('#'));
   }
   const local=album.manifest.replace(/^\//,'');
   const cover=album.cover.replace(/^\//,'');
-  const page=album.page==='/'?'index.html':`${album.page.slice(1)}index.html`;
+  const page=album.page.endsWith('.html')?album.page.slice(1):`${album.page.slice(1)}index.html`;
   assert(existsSync(local),`missing published track manifest ${local}`);
   assert(existsSync(cover),`missing published cover ${cover}`);
   assert(existsSync(page),`missing published album page ${page}`);
