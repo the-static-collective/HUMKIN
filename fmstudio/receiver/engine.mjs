@@ -1,9 +1,10 @@
 /* Native, single-audio-element HUMKIN receiver. Station ID selects sound; skins never do. */
 import {parseHlsCues, safeArt, streamForStation, trackAt} from "./core.mjs";
 
-export function createReceiver(audio, onUpdate = () => {}, resolveStream = streamForStation) {
+export function createReceiver(audio, onUpdate = () => {}, resolveStream = streamForStation, {homeRecovery = false} = {}) {
   let token = 0, hls = null, interval = null, cueSheet = null, lastProgress = 0;
   let wanted = false, deferredError = false, metadataBusy = false;
+  let lastTime = 0, stalled = false;
   const state = {stationId: null, mode: "idle", playing: false, status: "Ready to tune", track: null};
   const emit = patch => { Object.assign(state, patch); onUpdate({...state}); };
   const active = n => n === token && state.mode !== "idle";
@@ -26,7 +27,10 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
       const started = audio.play();
       if (started?.catch) started.catch(error => {
         // Source swaps and media failures have their own transport events.
-        if (error?.name && error.name !== "NotAllowedError") return;
+        if (error?.name && error.name !== "NotAllowedError") {
+          // Actual media errors and the progress watchdog own recovery.
+          return;
+        }
         if (active(n) && wanted) emit({status: "Tap Play or the audio controls to start."});
       });
     } catch {
@@ -38,9 +42,15 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
     clearTransport();
     emit({mode: "unavailable", playing: false, track: null, status: message});
   }
+  function transportFailure(n) {
+    if (!active(n) || !wanted) return;
+    if (state.mode === "hls") fallback(n);
+    else if (state.mode === "longwave") unavailable("The backup stream is unavailable.");
+  }
   function fallback(n) {
     if (!active(n) || !wanted || state.mode !== "hls") return;
     const urls = resolveStream(state.stationId);
+    ++token; n = token;
     clearTransport();
     if (!urls.longwave) {
       unavailable("This frequency is not broadcasting audio. Try again when it returns.");
@@ -48,7 +58,8 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
     }
     emit({mode: "longwave", playing: false, track: null,
       status: "Switching to the station's Long Wave backup…"});
-    lastProgress = Date.now();
+    lastProgress = Date.now(); lastTime = 0; stalled = true;
+    if (homeRecovery) interval = setInterval(() => monitor(n), 5000);
     audio.src = urls.longwave;
     audio.load();
     attemptPlay(n);
@@ -75,7 +86,7 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
         syncMetadata();
       }
     } catch { /* Metadata is non-authoritative if unavailable; audio continues. */ }
-    finally { clearTimeout(timeout); metadataBusy = false; }
+    finally { clearTimeout(timeout); if (active(n)) metadataBusy = false; }
   }
   async function checkSignal(n) {
     const controller = new AbortController();
@@ -85,12 +96,23 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
         {cache: "no-store", signal: controller.signal});
       if (!result.ok) return;
       const data = await result.json();
-      if (!document.hidden && active(n) && state.mode === "hls" && data?.on_air === false) fallback(n);
+      if (active(n) && wanted && state.mode === "hls" && data?.on_air === false &&
+          (homeRecovery ? !state.playing : !document.hidden)) fallback(n);
     } catch { /* A failed status check cannot prove the transmitter is down. */ }
     finally { clearTimeout(timeout); }
   }
   function monitor(n) {
-    if (!active(n) || !wanted || state.mode !== "hls") return;
+    if (!active(n) || !wanted || !["hls","longwave"].includes(state.mode)) return;
+    if (homeRecovery) {
+      // Hidden tabs may suppress timeupdate. Sample the real media clock instead.
+      if (!audio.paused && audio.currentTime !== lastTime) {
+        lastTime = audio.currentTime; lastProgress = Date.now(); stalled = false;
+      }
+      if (Date.now() - lastProgress > 30000 && (!document.hidden || stalled))
+        transportFailure(n);
+      else if (!document.hidden && state.mode === "hls") void refreshCues(n);
+      return;
+    }
     if (!document.hidden && !audio.paused && Date.now() - lastProgress > 30000)
       fallback(n);
     else if (!document.hidden) void refreshCues(n);
@@ -102,8 +124,8 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
     emit({mode: "idle", playing: false, stationId, track: null, status: "Tuning…"});
     clearTransport();
     emit({mode: "hls", status: "Connecting to the live transmitter…"});
-    lastProgress = Date.now();
-    interval = setInterval(() => monitor(n), 10000);
+    lastProgress = Date.now(); lastTime = 0; stalled = true;
+    interval = setInterval(() => monitor(n), homeRecovery ? 5000 : 10000);
     void checkSignal(n);
     if (audio.canPlayType("application/vnd.apple.mpegurl")) {
       audio.src = urls.hls;
@@ -119,7 +141,7 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
       });
       hls.on(Hls.Events.ERROR, (_event, detail) => {
         if (!active(n) || state.mode !== "hls" || !detail.fatal) return;
-        if (document.hidden) { deferredError = true; return; }
+        if (document.hidden && !homeRecovery) { deferredError = true; return; }
         fallback(n);
       });
       hls.attachMedia(audio);
@@ -136,7 +158,7 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
   function resume() {
     if (!state.stationId) return;
     if (state.mode === "unavailable") return tune(state.stationId);
-    wanted = true;
+    wanted = true; lastProgress = Date.now();
     attemptPlay(token);
     if (state.mode === "hls") void refreshCues(token);
   }
@@ -147,13 +169,15 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
   }
   audio.addEventListener("playing", () => {
     if (!wanted || state.mode === "idle") return;
-    lastProgress = Date.now();
+    lastProgress = Date.now(); lastTime = audio.currentTime; stalled = false;
     emit({playing: true, status: state.mode === "longwave"
       ? "Listening · Long Wave backup" : "Listening live · shared broadcast"});
   });
   audio.addEventListener("timeupdate", () => {
     if (!audio.paused && wanted) {
-      lastProgress = Date.now();
+      if (!homeRecovery || audio.currentTime !== lastTime) {
+        lastProgress = Date.now(); lastTime = audio.currentTime; stalled = false;
+      }
       if (state.mode === "hls") syncMetadata();
     }
   });
@@ -162,9 +186,10 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
       status: wanted ? "Buffering…" : "Paused · rejoin live anytime."});
   });
   audio.addEventListener("waiting", () => {
-    if (wanted && state.mode !== "idle") emit({playing: false, status: "Buffering the signal…"});
+    if (wanted && state.mode !== "idle") { stalled = true; emit({playing: false, status: "Buffering the signal…"}); }
   });
   audio.addEventListener("error", () => {
+    if (homeRecovery) return transportFailure(token);
     if (state.mode === "hls") {
       if (document.hidden) deferredError = true;
       else fallback(token);
@@ -172,11 +197,13 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
       unavailable("No live signal available. Retry or open the classic receiver.");
   });
   audio.addEventListener("ended", () => {
+    if (homeRecovery) return transportFailure(token);
     if (state.mode === "hls" && !document.hidden) fallback(token);
     else if (state.mode === "longwave")
       unavailable("The backup stream ended. Retry to reconnect.");
   });
   document.addEventListener("visibilitychange", () => {
+    if (homeRecovery) { if (!document.hidden) monitor(token); return; }
     if (document.hidden || !wanted || state.mode !== "hls") return;
     if (deferredError || (!audio.paused && Date.now() - lastProgress > 30000)) fallback(token);
     else void refreshCues(token);
@@ -186,3 +213,4 @@ export function createReceiver(audio, onUpdate = () => {}, resolveStream = strea
     get state() { return {...state}; }
   });
 }
+

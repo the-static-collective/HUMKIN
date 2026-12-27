@@ -10,7 +10,9 @@ for(const match of home.matchAll(/href="\.\/([^"#?]+)/g)){
   const path=match[1];
   assert(existsSync(path.endsWith("/")?path+"index.html":path), "Missing destination: "+path);
 }
-for(const value of ["one","night","road"]) assert(home.includes('data-tune="'+value+'"'));
+for(const value of ["one","road"]) assert(home.includes('data-tune="'+value+'"'));
+assert(!home.includes('data-tune="night"'),"Cloud is a fallback, not a second primary listening button");
+assert(home.includes('href="./fm/archive/" target="_blank"'),"Exploration must leave the listening deck open");
 assert(home.includes("p.has('track')") && home.includes("p.has('mix')"));
 assert(text("sw.js").includes('"./mutant-pop.html"'));
 const pageIds=new Set([...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]));
@@ -87,3 +89,4 @@ assert(src.includes('url.searchParams.set("card",chosenTheme)'),"Share link must
 assert(src.includes('drawArt("received",params.get("art")||"mutant-pop")'),"Previously shared postcard art must be preserved");
 
 console.log("HUMKIN site checks passed: 12 emoji tracks, media, postcard art manifest, offline, poster.");
+

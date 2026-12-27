@@ -129,3 +129,13 @@ input{accent-color:var(--gold);width:100px}
 
 .releases a,.releases span,.links section{min-width:0;overflow-wrap:anywhere}
 @media(max-width:440px){.releases strong{font-size:clamp(18px,5.6vw,24px)}}
+
+
+/* One listening surface; secondary tools remain in Explore. */
+.actions{margin-top:28px}
+.sound-options{position:relative;flex:none}
+.sound-options summary{cursor:pointer;list-style:none;padding:10px;min-height:44px;min-width:32px;display:grid;place-items:center;font-size:24px}
+.sound-options summary::-webkit-details-marker{display:none}
+#player .sound-options label{display:flex;gap:8px;white-space:nowrap;font-size:13px;margin:7px}
+.sound-options[open]{position:absolute;right:55px;bottom:calc(100% + 8px);padding:8px;background:#272131;border:1px solid #ffbb7866;border-radius:10px}
+@media(max-width:600px){.sound-options[open]{right:12px}.sound-options:not([open]) summary{padding:5px}}

@@ -145,7 +145,7 @@ test("homepage keeps a single deck across cloud handoff, shuffle and stop", asyn
     if (!items.has(id)) items.set(id, new Element(id));
     return items.get(id);
   }
-  const buttons = ["one","night","road"].map(id => {
+  const buttons = ["one","road"].map(id => {
     const b = el("station-"+id); b.dataset.tune=id; return b;
   });
   globalThis.document = {
@@ -170,11 +170,15 @@ test("homepage keeps a single deck across cloud handoff, shuffle and stop", asyn
     audio.dispatch("error");
     assert.match(audio.src,/\/autopilot\/station-one\/live\.m3u8$/);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(el("state").textContent,"Cloud schedule");
-    assert.equal(el("song").textContent,"Cloud song");
+    assert.equal(el("state").textContent,"Radio · shared program");
+    assert.equal(el("song").textContent,"HUMKIN Radio"); // no invented playback title
     audio.dispatch("error");
     assert.equal(audio.src,streamForStation("station-one").longwave);
-    buttons[2].onclick();
+    globalThis.document.hidden = true;
+    audio.dispatch("error");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(el("state").textContent,"Radio · local rotation");
+    buttons[1].onclick();
     await new Promise(resolve => setImmediate(resolve));
     assert.match(audio.src,/\.mp3$/);
     assert.equal(el("state").textContent,"Road Shuffle");
@@ -183,8 +187,9 @@ test("homepage keeps a single deck across cloud handoff, shuffle and stop", asyn
     await new Promise(resolve => setImmediate(resolve));
     assert.notEqual(audio.src,before);
     buttons[1].onclick();
-    audio.dispatch("error");
-    assert.equal(el("state").textContent,"Off air · Retry");
+    assert.equal(el("state").textContent,"Paused");
+    buttons[1].onclick();
+    assert.equal(el("state").textContent,"Road Shuffle");
     assert.equal(decks.length,1);
   } finally {
     el("stop").onclick?.();
@@ -192,3 +197,4 @@ test("homepage keeps a single deck across cloud handoff, shuffle and stop", asyn
   }
   assert.equal(decks[0].src,"");
 });
+
