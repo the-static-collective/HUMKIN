@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#201b38">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="robots" content="noindex,nofollow">
-<title>HUMKIN · Crate Loader</title>
+<title>HUMKIN · Add Music</title>
 <link rel="stylesheet" href="../radio.css">
 <style>
 :root{color-scheme:light}
@@ -76,6 +76,23 @@ button.warn{background:#ffd3d3}
 .link-recovery input[type=password]{width:100%;padding:13px;border:2px solid #211b3a;border-radius:8px;font:inherit;background:#fff}
 footer{padding:20px;text-align:center}
 @media(max-width:720px){.deck{grid-template-columns:1fr}.panel{padding:15px}h1{font-size:3.5rem}}
+/* The radio intake is the default. Existing tools are still reachable. */
+[hidden]{display:none!important}
+body:not(.advanced) .advanced-only,body:not(.advanced) #collection-library,
+body:not(.advanced) .queue-controls,body:not(.advanced) .humkin-room{display:none!important}
+#quick-add{font-size:1.15rem;width:100%;padding:18px 14px;min-height:58px}
+#quick-status{margin:.6rem 0}
+#advanced-toggle{background:transparent;color:inherit;border:1px solid currentColor;padding:9px 13px}
+#drop-title{scroll-margin-top:12px}
+.quick-pickers{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.quick-pickers label{font-weight:800;display:block}
+.quick-pickers>div{flex:1;min-width:200px}
+#queue{max-height:260px}
+body:not(.advanced) .link-recovery{margin-top:12px}
+body:not(.advanced) #signed-in button{display:none}
+body.owner-signed-in:not(.advanced) .deck{display:none}
+body:not(.advanced) .deck{display:block}
+@media(max-width:720px){#quick-add{font-size:1.05rem}h1{font-size:2.65rem}}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <script type="module" src="./loader.js"></script>
@@ -83,45 +100,43 @@ footer{padding:20px;text-align:center}
 <body>
 <header class="topline"><a href="../" class="brand">HUMKIN <span>✳</span></a><span class="station-id">CREATOR / CRATE LOADER</span><a href="../" class="dj-link">← RADIO</a></header>
 <main>
-<p class="eyebrow">PRIVATE BACKSTAGE · ONE CRATE AT A TIME</p>
-<h1>LOAD THE<br><em>WHOLE ROAD.</em></h1>
-<p class="lead">Drop songs, official singles, and station bumpers here. Choose each recording's role before staging. Nothing goes public without your approval.</p>
-<nav class="quick-links" aria-label="Daily TOWER tasks"><a href="#drop-title">+ ADD TODAY'S AUDIO</a><a href="#ready-title">REVIEW CRATE</a><a href="#feature-desk">BUILD A FEATURE</a><a href="#living-control">RUN STATION</a></nav>
-<p class="small">Works from a phone or desktop. This page handles private intake and approval; publishing an approved item to the catalog does not itself rebuild the independent Cloud HOUSE program.</p>
+<p class="eyebrow">HUMKIN · MUSIC IN</p>
+<h1>Add music<br><em>to your radio.</em></h1>
+<p class="lead">Choose songs from this device. Tap Add to Radio. HUMKIN checks and transfers them to the radio catalog.</p>
+<p id="quick-status" role="status">Sign in once to add music.</p>
+<button id="quick-reconnect" type="button" hidden>CHECK CONNECTION AGAIN</button>
+<button id="advanced-toggle" type="button" aria-expanded="false">Advanced tools</button>
+<nav class="quick-links advanced-only" aria-label="Daily TOWER tasks"><a href="#drop-title">+ ADD TODAY'S AUDIO</a><a href="#ready-title">REVIEW CRATE</a><a href="#collection-library">RELEASE AN ALBUM</a><a href="#feature-desk">BUILD A FEATURE</a><a href="#living-control">RUN STATION</a></nav>
 <div class="deck">
 <section class="panel tint" aria-labelledby="login-title">
-<h2 id="login-title">01 · Unlock your crate</h2>
-<p class="small">Only the verified owner of <strong>us@abundent.org</strong> can upload or publish. Sign-in uses an email link—no password embedded in the site.</p>
-<div id="signed-out"><label for="email">Email</label><br><input id="email" type="email" value="us@abundent.org" autocomplete="email"><br><button id="send-link">EMAIL ME A FRESH LINK ↗</button>
-<div class="link-recovery">
+<h2 id="login-title">Sign in</h2>
+<p class="small advanced-only">Only the verified owner of <strong>us@abundent.org</strong> can upload or publish. Sign-in uses an email link—no password embedded in the site.</p>
+<div id="signed-out"><label for="email">Email</label><br><input id="email" type="email" value="us@abundent.org" autocomplete="email"><br><button id="send-link">EMAIL ME A SIGN-IN LINK</button>
+<details class="link-recovery"><summary>Having trouble with the email link?</summary>
 <p class="small"><strong>Temporary sign-in fix:</strong> Supabase may send you to <code>localhost:3000</code> instead of back here. When the new email arrives, <strong>long-press the sign-in button in the email and COPY the link address without opening it.</strong> Return here and paste that private link below. The link is checked entirely in your browser against our Supabase project. Never share it in a chat.</p>
 <label for="paste-link">Paste your new, unopened email link</label><br>
 <input id="paste-link" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Paste the private link here">
 <div class="row"><button id="verify-link" type="button" class="accent">UNLOCK FROM EMAIL LINK ↗</button></div>
 <p class="small">Already tapped the old link and got localhost? That link may be spent. Request a fresh one above. The ordinary one-tap link will work once the Supabase redirect configuration is corrected.</p>
-</div>
+</details>
 </div>
 <div id="signed-in" class="hidden"><p id="signed-label"></p><button id="sign-out" class="warn">LOCK THE CRATE</button></div>
 <div id="proton-loader"></div>
 <p id="auth-message" role="status" aria-live="polite"></p>
 </section>
-<section class="panel" aria-labelledby="health-title">
+<section class="panel advanced-only" aria-labelledby="health-title">
 <h2 id="health-title">02 · Storage gauge</h2>
 <p id="stats">Checking storage…</p>
 <p id="r2-storage-note" class="small" role="status">Checking R2 storage bridge…</p>
 <p id="direct-r2-status" class="small" role="status">Direct private R2: sign in to check bucket permissions and transfer readiness.</p>
 <p id="total">0:00 on air</p>
-<p class="small">When direct R2 is ready, this loader transfers MP3 copies straight from your computer to a separate <strong>private R2 bucket</strong>, verifies them, and waits for your approval before publishing to the public R2 bucket. If private R2 is not ready, the existing Supabase inbox route remains available. Existing recordings continue playing. Supabase Free has a <strong>1 GB free storage allowance</strong> shared with this organization; the 700 MiB soft limit reflects actual remaining Supabase copies; removing a confirmed backup is a separate, optional action.</p>
+<p class="small">When direct R2 is ready, this loader transfers MP3 copies straight from your computer to a separate <strong>private R2 bucket</strong>, verifies them, and publishes to the public R2 bucket when you use Add to Radio. Advanced private staging remains available. If private R2 is not ready, the existing Supabase inbox route remains available. Existing recordings continue playing. Supabase Free has a <strong>1 GB free storage allowance</strong> shared with this organization; the 700 MiB soft limit reflects actual remaining Supabase copies; removing a confirmed backup is a separate, optional action.</p>
 </section>
 </div>
-<section class="panel card" aria-labelledby="folder-title">
-<h2 id="folder-title">03 · Desktop folder reader</h2>
-<p>Choose the <strong>parent folder</strong> containing your music subfolders. Nothing is uploaded or made public just by selecting a folder. A file's path can fill artist and album before you review each recording.</p>
+<section class="panel card advanced-only" aria-labelledby="folder-title">
+<h2 id="folder-title">Folder import settings</h2>
+<p>Select the folder in Add music. These settings interpret artist and album names from its paths.</p>
 <div class="folder-controls">
-<div>
-<label for="pick-folder">Choose a whole music folder (desktop Chrome / Edge)</label>
-<input type="file" id="pick-folder" webkitdirectory directory multiple accept=".mp3,.wav,.m4a,.json,audio/mpeg,audio/wav,audio/x-wav,audio/mp4">
-</div>
 <div>
 <label for="folder-layout">Interpret subfolders as</label>
 <select id="folder-layout">
@@ -141,7 +156,20 @@ footer{padding:20px;text-align:center}
 <input type="text" id="folder-custom" value="genre/artist/album" placeholder="artist/album/ignore">
 <p class="small">Available fields: artist, album, genre, collection, disc, ignore. Extra outer folders are skipped. Artist and album are saved to the radio catalog; the other fields are preview context for now.</p>
 </div>
+</div>
+<p id="folder-note" class="small" role="status">Folder layout: Artist / Album. The chosen parent folder itself is not treated as an artist.</p>
+<p id="tower-note" class="small" role="status">For an existing Acer Tower crate, select <code>%LOCALAPPDATA%\HUMKIN\Tower\media</code> using the folder picker. SHA-named audio and paired JSON sidecars are read locally to restore titles, artists, albums and verified durations before any upload. Original paths remain on your computer; missing sidecars are flagged for review.</p>
+</section>
+<section class="panel card" aria-labelledby="drop-title">
+<h2 id="drop-title">Choose your songs</h2>
+<label id="drop" for="pick">CHOOSE MUSIC FILES<br><span class="small">or drop them here</span></label>
+<input type="file" id="pick" multiple accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/x-wav,audio/mp4">
 <div>
+<label for="pick-folder">Or choose a folder (where supported)</label>
+<input type="file" id="pick-folder" webkitdirectory directory multiple accept=".mp3,.wav,.m4a,.json,audio/mpeg,audio/wav,audio/x-wav,audio/mp4">
+</div>
+
+<details><summary>Artist and album (optional)</summary><div class="folder-controls"><div>
 <label for="fallback-artist">Artist when path doesn't provide one</label>
 <input id="fallback-artist" type="text" value="HUMKIN" maxlength="160">
 </div>
@@ -149,43 +177,42 @@ footer{padding:20px;text-align:center}
 <label for="fallback-album">Album when path doesn't provide one</label>
 <input id="fallback-album" type="text" value="HUMKIN RADIO · INBOX" maxlength="200">
 </div>
-</div>
-<p id="folder-note" class="small" role="status">Folder layout: Artist / Album. The chosen parent folder itself is not treated as an artist.</p>
-<p id="tower-note" class="small" role="status">For an existing Acer Tower crate, select <code>%LOCALAPPDATA%\HUMKIN\Tower\media</code> using the folder picker. SHA-named audio and paired JSON sidecars are read locally to restore titles, artists, albums and verified durations before any upload. Original paths remain on your computer; missing sidecars are flagged for review.</p>
-</section>
-<section class="panel card" aria-labelledby="drop-title">
-<h2 id="drop-title">04 · Drop songs, singles and bumpers</h2>
-<label id="drop" for="pick">DROP MUSIC / SINGLES / BUMPERS HERE<br><span class="small">or tap for individual files; use the folder reader above for a library</span></label>
-<input type="file" id="pick" multiple accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/x-wav,audio/mp4">
-<p class="small">MP3 stays original; WAV/M4A → 128 kbps MP3 on this device (if the browser can decode it). WAV/M4A sources are never uploaded. Choose RADIO-ONLY SONG, OFFICIAL SINGLE, or STATION BUMPER / SPOKEN FEATURE for each file and review its title, artist, and album. For the Eno Efia guest feature, upload the interview as spoken audio, not a seasonal song. An official single gets <strong>two plays per rotation cycle</strong> where the station's release weighting applies; radio-only songs get one. Long audio conversion uses memory, so keep this tab open.</p>
+</div></details>
+<p class="small advanced-only">MP3 stays original; WAV/M4A → 128 kbps MP3 on this device (if the browser can decode it). WAV/M4A sources are never uploaded. Choose RADIO-ONLY SONG, OFFICIAL SINGLE, or STATION BUMPER / SPOKEN FEATURE for each file and review its title, artist, and album. For the Eno Efia guest feature, upload the interview as spoken audio, not a seasonal song. An official single gets <strong>two plays per rotation cycle</strong> where the station's release weighting applies; radio-only songs get one. Long audio conversion uses memory, so keep this tab open.</p>
 <p id="selection">No files selected.</p>
+<p id="crate-preflight" role="status" class="small">Choose music to check the batch.</p>
 <p id="selected-time">0 hours 0 minutes queued</p>
-<div class="folder-controls">
+<div class="folder-controls advanced-only">
 <div><label for="queue-search">Find a recording in this crate</label><input id="queue-search" type="text" placeholder="Search artist, album, title, or filename"></div>
 <div><label for="queue-sort">Sort preview by</label><select id="queue-sort">
 <option value="path">Folder / filename</option><option value="artist">Artist</option><option value="album">Album</option><option value="genre">Genre folder</option><option value="collection">Collection folder</option><option value="disc">Disc folder</option><option value="title">Title</option></select></div>
 </div>
-<p id="queue-note" class="small">Edit the inferred titles, artists, and albums before staging. Showing up to 150 matching files at once.</p>
-<ul id="queue"></ul>
-<div class="row"><button id="stage" class="accent" disabled>STAGE THIS CRATE ↗</button><button id="cancel" class="warn" disabled>STOP AFTER CURRENT SONG</button><button id="clear">CLEAR SELECTION</button></div>
+<p id="queue-note" class="small advanced-only">Edit the inferred titles, artists, and albums before staging. Showing up to 150 matching files at once.</p>
+<button id="quick-add" class="accent" type="button" disabled>ADD MUSIC TO RADIO</button>
+<p class="small">This uploads and publishes your selected songs into the shared radio catalog. Your original files stay where they are. Keep this page open while uploading.</p>
+<div class="row"><button id="stage" class="accent advanced-only" disabled>STAGE PRIVATELY INSTEAD ↗</button><button id="cancel" class="warn" disabled>STOP</button><button id="clear">CLEAR</button></div>
 <progress class="progress" id="progress" value="0" max="100"></progress>
 <p id="feedback" role="status" aria-live="polite"></p>
+<ul id="queue"></ul>
 </section>
-<section class="panel card" aria-labelledby="ready-title">
+<section class="panel card advanced-only" aria-labelledby="ready-title">
 <h2 id="ready-title">05 · Put it on the air</h2>
-<p>Everything enters as a private draft. Direct R2 drafts require server-side SHA-256 verification before approval. Approve a <strong>specific song or bumper</strong> using its own button below; this publishes that one item and enables it for the radio. The bulk button handles SONGS and SINGLES only. Never approve private callers or unverified real-world announcements.</p>
+<p>Everything enters as a private draft. Direct R2 drafts require server-side SHA-256 verification before approval. Approve a <strong>specific song or bumper</strong> using its own button below; this publishes that one item and enables it for the radio. Select the exact songs or singles you want to approve together. Bumpers still require individual review. Never approve private callers or unverified real-world announcements.</p>
+<label for="draft-search">Find drafts by title, artist or album</label><input type="text" id="draft-search" placeholder="Search your private crate">
+<div class="row"><button type="button" id="select-drafts" disabled>SELECT MATCHING SONGS</button><button type="button" id="clear-drafts" disabled>CLEAR REVIEW SELECTION</button></div>
+<p id="draft-selection" class="small" role="status">No drafts selected for publication.</p>
 <ul id="draft-list"><li>Sign in to view private drafts.</li></ul>
 <p><a href="../manage/" class="button-like">✳ OPEN STATION MANAGER — EDIT SONGS & SHOWS ↗</a></p>
-<div class="row"><button id="publish" disabled>PUBLISH SONGS + SINGLES (NOT BUMPERS) ↗</button><button id="refresh-drafts">REFRESH CRATE</button><a href="../" class="button-like">LISTEN TO RADIO ↗</a></div>
+<div class="row"><button id="publish" disabled>PUBLISH SELECTED SONGS ↗</button><button id="refresh-drafts">REFRESH CRATE</button><a href="../" class="button-like">LISTEN TO RADIO ↗</a></div>
 </section>
-<section class="panel card" id="cloud-receipt" aria-labelledby="cloud-title">
+<section class="panel card advanced-only" id="cloud-receipt" aria-labelledby="cloud-title">
 <h2 id="cloud-title">TOWER · Cloud HOUSE receipt</h2>
 <p>Only approved songs and bumpers are eligible for automatic Cloud HOUSE pickup. A catalog approval does not itself prove a new cloud schedule or anyone's playback.</p>
 <p id="cloud-house-receipt" role="status" aria-live="polite">Checking the public Cloud HOUSE schedule…</p>
-<div class="row"><button type="button" id="cloud-receipt-refresh">CHECK CLOUD SCHEDULE</button><a class="button-like" href="https://github.com/the-static-collective/HUMKIN/actions/workflows/tower-cloud-incremental-sync.yml" target="_blank" rel="noopener noreferrer">OWNER: CLOUD SYNC SETUP</a><a class="button-like" href="../schedule/" target="_blank" rel="noopener noreferrer">PUBLIC SCHEDULE</a></div>
-<p class="small">Owner setup once: run the Cloud Sync workflow using <strong>SYNC_APPROVED_CATALOG</strong>. For scheduled automatic refresh, enable repository variable <code>HUMKIN_CLOUD_AUTOPUBLISH=ENABLED</code> after a successful test. Without this setting, automation stays off. New audio is encoded only when its source hash has not been published before. Cloud HLS updates still occur at clean audio boundaries.</p>
+<div class="row"><button type="button" id="cloud-receipt-refresh">CHECK CLOUD SCHEDULE</button><a class="button-like" href="../schedule/" target="_blank" rel="noopener noreferrer">PUBLIC SCHEDULE</a></div>
+<p class="small">The former GitHub Actions Cloud Sync job was retired. The existing separate Cloud HOUSE publisher updates its schedule at clean audio boundaries; catalog addition alone does not verify that update. Check the public schedule for the actual revision.</p>
 </section>
-<section class="panel card" id="living-control" aria-labelledby="living-title">
+<section class="panel card advanced-only" id="living-control" aria-labelledby="living-title">
 <h2 id="living-title">TOWER 010 · Living Control — mobile + desktop</h2>
 <p class="small">Owner-only station commands. The recording must already be published and approved in R2. A request is durable but does <strong>not</strong> change what listeners hear until the protected Cloud HOUSE scheduler accepts it and publishes a new safe-boundary revision. Existing desktop TOWER production tools remain available.</p>
 <div class="folder-controls">
@@ -213,7 +240,7 @@ footer{padding:20px;text-align:center}
 <ol id="living-control-receipts" aria-live="polite"><li>Sign in to inspect station requests.</li></ol>
 <p class="small">REQUESTED = owner entry recorded. ACCEPTED = published future cloud revision. EFFECTIVE = the cloud HLS schedule reached that revision and current media passed its availability checks. None of these labels alone proves a specific listener heard a recording. This controller cannot skip the currently playing audio.</p>
 </section>
-<section class="panel card" id="feature-desk" aria-labelledby="feature-title">
+<section class="panel card advanced-only" id="feature-desk" aria-labelledby="feature-title">
 <h2 id="feature-title">06 · Feature Desk — put a show in order</h2>
 <p>Choose already published and enabled songs, interviews and bumpers from this same crate. Put them in the exact order you want, save a <strong>PAUSED</strong> recurring program to the existing Station Manager, then inspect it there before anyone turns it on. Nothing schedules itself and no cloud transmitter is changed here.</p>
 <div class="folder-controls">
@@ -240,7 +267,7 @@ footer{padding:20px;text-align:center}
 <p id="feature-status" role="status" aria-live="polite"></p>
 <p class="small">Existing scheduled programs belong to Same-Time RADIO and TOWER. Cloud HOUSE one-time guest blocks still require a separate owner-reviewed cloud publication. This form does not bypass that gate. Only the existing verified HUMKIN owner account can save; staff delegation is not active yet.</p>
 </section>
-<section class="panel card">
+<section class="panel card advanced-only">
 <h2>Field notes</h2>
 <p><a href="../mesh/" class="button-like">✳ OPEN MESH · INDEX EVERY COMPUTER ↗</a></p>
 <p>Keep originals on your phone or computer; this loader makes listening copies, not archival masters. Upload failures leave the unshared source untouched. Exact duplicates are skipped by SHA-256. A locked screen may suspend uploads, so leave this tab visible while a crate is transferring.</p>

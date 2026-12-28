@@ -6,6 +6,8 @@ import {r2Bridge} from "../r2-bridge-client.js";
 import {r2Direct,putPrivateMp3} from "./r2-direct-client.mjs";
 import {inferFileMetadata,parseLayout,titleFromFile} from "./folder-metadata.mjs";
 import {inspectTowerFolder,towerAudioDigest} from "./tower-sidecars.mjs";
+import {addToRadio} from "./quick-add.mjs";
+import {eligibleDraft,draftMatches,reviewKey,reviewedRows,preflight} from "./crate-review.mjs";
 import {mountFeatureDesk} from "./feature-desk.mjs";
 import {mountCloudReceipt} from "./cloud-house-receipt.mjs";
 import {mountLivingControl} from "./living-control.mjs";
@@ -22,6 +24,9 @@ let featureDesk = null;
 let livingControl = null;
 let scanPromise=Promise.resolve();
 let directReady=false;
+let directChecked=false;
+let advanced=false;
+const reviewed=new Map();
 const fmtTime = seconds => {
   seconds = Math.max(0, Math.round(Number(seconds)||0));
   return String(Math.floor(seconds / 3600)).padStart(2,"0") + ":" + String(Math.floor(seconds % 3600 / 60)).padStart(2,"0") + ":" + String(seconds % 60).padStart(2,"0");
@@ -57,11 +62,32 @@ function refreshFolderRules(){
  }
  drawQueue();
 }
+function setAdvanced(value){
+ advanced=value;document.body.classList.toggle("advanced",advanced);
+ $("advanced-toggle").setAttribute("aria-expanded",String(advanced));
+ $("advanced-toggle").textContent=advanced?"Hide advanced tools":"Advanced tools";
+ drawQueue();
+}
+function revealLinkedPanel(){
+ if(location.hash&&location.hash!=="#drop-title")setAdvanced(true);
+}
+function drawQuick(){
+ const pending=selected.filter(item=>item.status!=="ON RADIO"&&item.status!=="ALREADY ON RADIO").length;
+ $("quick-add").disabled=busy||!activeUser||!directReady||!pending;
+ $("quick-add").textContent=busy?"Working…":pending?"ADD "+pending+" "+(pending===1?"SONG":"SONGS")+" TO RADIO":"ADD MUSIC TO RADIO";
+ $("quick-reconnect").hidden=!activeUser||directReady||!directChecked;
+ $("quick-reconnect").disabled=busy;
+ $("quick-status").textContent=!activeUser?"Sign in once to add music.":!directChecked?"Checking upload connection…":directReady?"Ready to upload to HUMKIN.":"Upload connection unavailable. Check connection again or open Advanced for details.";
+ $("pick").disabled=busy;$("pick-folder").disabled=busy;
+ $("fallback-artist").disabled=busy;$("fallback-album").disabled=busy;
+ for(const id of ["folder-layout","folder-custom"])$(id).disabled=busy;
+ $("clear").disabled=busy;$("cancel").disabled=!busy;
+}
 function drawQueue(){
  $("queue").replaceChildren();
  const pending=selected.filter(item=>!item.duration).length;
  const knownSeconds=selected.reduce((s,item)=>s+(Number(item.duration)||0),0);
- const filter=$("queue-search").value.toLowerCase().trim(),sort=$("queue-sort").value;
+ const filter=advanced?$("queue-search").value.toLowerCase().trim():"",sort=$("queue-sort").value;
  const matches=selected.filter(item=>!filter||
    [item.title,item.artist,item.album,item.folderInfo?.genre,item.folderInfo?.collection,item.folderInfo?.disc,item.file.name,item.folderInfo?.relativePath]
     .some(value=>String(value||"").toLowerCase().includes(filter)));
@@ -73,7 +99,7 @@ function drawQueue(){
  for(const item of ordered.slice(0,150)){
    const li=document.createElement("li"),details=document.createElement("div"),
      name=document.createElement("span"),status=document.createElement("span"),row=document.createElement("div");
-   name.textContent=(item.folderInfo?.relativePath||item.file.name)+" · "+fmtBytes(item.file.size)+
+   name.textContent=(advanced?(item.folderInfo?.relativePath||item.file.name):(item.title||item.file.name))+" · "+fmtBytes(item.file.size)+
      (item.duration?" · "+fmtTime(item.duration):"")+
      (item.folderInfo?.genre?" · GENRE "+item.folderInfo.genre:"")+
      (item.folderInfo?.collection?" · COLLECTION "+item.folderInfo.collection:"")+
@@ -82,9 +108,9 @@ function drawQueue(){
    row.className="queue-controls";
    for(const [field,limit] of [["title",120],["artist",160],["album",160]]){
      const input=document.createElement("input");input.type="text";input.maxLength=limit;
-     input.value=item[field]||"";input.placeholder=field.toUpperCase();
+     input.disabled=busy;input.value=item[field]||"";input.placeholder=field.toUpperCase();
      input.setAttribute("aria-label",field+" for "+item.file.name);
-     input.addEventListener("input",()=>{item[field]=input.value;item.edited[field]=true});
+     input.addEventListener("input",()=>{item[field]=input.value;item.edited[field]=true;drawPreflight()});
      row.append(input);
    }
    const kind=document.createElement("select");
@@ -92,25 +118,31 @@ function drawQueue(){
    for(const [value,label] of [["song","RADIO-ONLY SONG"],["single","OFFICIAL SINGLE ✳"],["bumper","STATION BUMPER / SPOKEN FEATURE"]]){
      const option=document.createElement("option");option.value=value;option.textContent=label;kind.append(option);
    }
-   kind.value=item.kind;kind.addEventListener("change",()=>{item.kind=kind.value});
+   kind.disabled=busy;kind.value=item.kind;kind.addEventListener("change",()=>{item.kind=kind.value});
    row.append(kind);details.append(name,row);
-   status.className="state";status.textContent=item.status;
+   status.className="state";status.textContent=item.status+(item.error?" · "+item.error:"");
    li.append(details,status);$("queue").append(li);
  }
  $("queue-note").textContent="Showing "+Math.min(150,matches.length)+" of "+matches.length+
    " matching files. Edit title / artist / album; use search to review the rest. Staging covers ALL "+selected.length+" selected files.";
+ drawPreflight();
  $("selection").textContent=selected.length+" files selected; "+pending+" durations still being scanned.";
  $("selected-time").textContent=fmtTime(knownSeconds)+" total duration detected.";
  $("stage").disabled=busy||!selected.length||!activeUser;
- $("cancel").disabled=!busy;$("clear").disabled=busy;
+ drawQuick();
+}
+function drawPreflight(){
+ const c=preflight(selected,MAX_FILE);
+ const on=selected.filter(item=>item.status==="ON RADIO"||item.status==="ALREADY ON RADIO").length;
+ $("crate-preflight").textContent=on+" on radio · "+c.error+" need retry · "+c.check+" still checking. "+(c.staged?c.staged+" private drafts. ":"");
 }
 function drawAuth(){
+ document.body.classList.toggle("owner-signed-in",!!activeUser);
  $("signed-out").classList.toggle("hidden",!!activeUser);
  $("signed-in").classList.toggle("hidden",!activeUser);
  $("signed-label").textContent=activeUser?"Connected: "+activeUser.email:"";
  drawQueue();
- $("publish").disabled=busy||!activeUser||!drafts.some(row=>row.kind!=="bumper"&&
-  (row.storage_provider!=="r2_private"||row.r2_upload_verified_at));
+ drawDrafts();
 }
 function setBusy(value){
  busy=value;drawQueue();drawAuth();$("refresh-drafts").disabled=busy;
@@ -141,13 +173,14 @@ async function scanDurations(){
    while(next<pending.length){
      const item=pending[next++];
      try{item.duration=await getDuration(item.file)}
-     catch(err){item.status="NEEDS CHECK";log(item.file.name+": "+err.message)}
+     catch(err){item.status="NEEDS CHECK";item.error=err.message;log(item.file.name+": "+err.message)}
      finished++;
      if(finished%8===0||finished===pending.length)drawQueue();
    }
  }));
 }
 async function addFiles(files,towerScan=null){
+ if(busy)return;
  const existing=new Set(selected.map(x=>[
    x.file.webkitRelativePath||x.file.name,x.file.size,x.file.lastModified].join("|")));
  try{parseLayout(currentLayout())}catch(error){feedback(error.message);return}
@@ -180,6 +213,7 @@ async function addFiles(files,towerScan=null){
  await scanPromise;
 }
 async function addTowerFolder(files){
+ if(busy)return;
  try{
    const report=await inspectTowerFolder(files);
    const summary=report.towerAudioCount
@@ -267,41 +301,60 @@ async function uploadFile(file,path,onProgress){
  });
 }
 async function loadKnown(){
+ const collected=[];
+ for(let offset=0;;offset+=500){
  const {data,error}=await db.from("humkin_radio_tracks")
    .select("id,sha256,storage_path,title,artist,album,kind,is_single,enabled,bytes,duration_seconds,published_at,storage_provider,r2_upload_verified_at,supabase_source_removed_at")
-   .order("created_at",{ascending:false}).limit(2000);
+   .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
  if(error)throw error;
- known=data||[];
- drafts=known.filter(x=>!x.published_at);
- $("draft-list").replaceChildren();
- if(!drafts.length){
-   const li=document.createElement("li");li.textContent="Nothing staged. Choose a batch above."; $("draft-list").append(li);
- }else for(const row of drafts){
-   const li=document.createElement("li");
-   const label=document.createElement("span");
-   label.textContent=(row.kind==="bumper"?"BUMPER · ":row.is_single?"SINGLE ✳ · ":"RADIO-ONLY SONG · ")+row.title+
-     " · "+fmtTime(row.duration_seconds)+" · "+fmtBytes(row.bytes);
-   const action=document.createElement("button");
-   action.type="button";action.className="accent";
-   const awaiting=row.storage_provider==="r2_private"&&!row.r2_upload_verified_at;
-   action.disabled=awaiting;
-   action.textContent=awaiting?"TRANSFER NOT VERIFIED":row.kind==="bumper"?"REVIEW + AIR THIS BUMPER":row.is_single?"REVIEW + AIR THIS SINGLE":"REVIEW + AIR THIS SONG";
-   action.addEventListener("click",()=>publishOne(row));
-   li.append(label,action);$("draft-list").append(li);
+ collected.push(...(data||[]));
+ if((data||[]).length<500)break;
  }
+ if(new Set(collected.map(row=>row.id)).size!==collected.length)throw Error("Catalog changed during refresh. Please retry.");
+ known=collected;
+ drafts=known.filter(x=>!x.published_at);
+ drawDrafts();
  const used=known.filter(r=>r.storage_provider!=="r2_private"&&!r.supabase_source_removed_at)
    .reduce((s,r)=>s+Number(r.bytes||0),0);
  const secs=known.filter(x=>x.published_at).reduce((s,r)=>s+Number(r.duration_seconds||0),0);
  $("stats").textContent=known.filter(x=>x.published_at).length+ " published catalog recordings · "+drafts.length+" private drafts · "+fmtBytes(used)+" still in Supabase storage · "+known.filter(x=>x.storage_provider==="r2").length+" served by R2";
  $("total").textContent=fmtTime(secs)+" new cloud airtime";
- $("publish").disabled=busy||!drafts.some(row=>row.kind!=="bumper"&&
-   (row.storage_provider!=="r2_private"||row.r2_upload_verified_at));
  featureDesk?.refresh();
  livingControl?.refresh();
 }
+function drawDrafts(){
+ const matches=drafts.filter(row=>draftMatches(row,$("draft-search").value));
+ const valid=reviewedRows(drafts,reviewed);
+ $("draft-selection").textContent=reviewed.size+" selected across all searches · "+matches.length+" matching drafts"+(valid?"":". Catalog changed: clear and review again.")+". Unselected drafts stay private.";
+ $("select-drafts").disabled=busy||!activeUser||!matches.some(eligibleDraft);
+ $("clear-drafts").disabled=busy||!reviewed.size;
+ $("publish").disabled=busy||!activeUser||!valid?.length;
+ $("draft-list").replaceChildren();
+ if(!activeUser||!drafts.length){
+   const li=document.createElement("li");li.textContent=activeUser?"Nothing staged. Choose a batch above.":"Sign in to view private drafts."; $("draft-list").append(li);
+ }else if(!matches.length){$("draft-list").textContent="No matching drafts.";}else for(const row of matches){
+   const li=document.createElement("li");
+   const label=document.createElement("span");
+   label.textContent=(row.kind==="bumper"?"BUMPER · ":row.is_single?"SINGLE ✳ · ":"RADIO-ONLY SONG · ")+row.title+" · "+String(row.artist||"")+" · "+String(row.album||"")+
+     " · "+fmtTime(row.duration_seconds)+" · "+fmtBytes(row.bytes);
+   const action=document.createElement("button");
+   action.type="button";action.className="accent";
+   const awaiting=row.storage_provider==="r2_private"&&!row.r2_upload_verified_at;
+   action.disabled=awaiting||busy||!activeUser;
+   action.textContent=awaiting?"TRANSFER NOT VERIFIED":row.kind==="bumper"?"REVIEW + AIR THIS BUMPER":row.is_single?"REVIEW + AIR THIS SINGLE":"REVIEW + AIR THIS SONG";
+   action.addEventListener("click",()=>publishOne(row));
+   if(eligibleDraft(row)){
+     const box=document.createElement("input");box.type="checkbox";box.checked=reviewed.get(row.id)===reviewKey(row);box.disabled=busy||!activeUser;
+     box.setAttribute("aria-label","Select "+row.title+" for publication");
+     box.addEventListener("change",()=>{if(box.checked)reviewed.set(row.id,reviewKey(row));else reviewed.delete(row.id);drawDrafts()});
+     label.prepend(box);
+   }
+   li.append(label,action);$("draft-list").append(li);
+ }
+}
 
 async function refreshDirectStatus(){
- if(!activeUser){directReady=false;return;}
+ if(!activeUser){directReady=false;directChecked=false;drawQuick();return;}
  try{
   const info=await r2Direct(db,"status");
   directReady=info.ready===true;
@@ -314,7 +367,65 @@ async function refreshDirectStatus(){
   directReady=false;
   $("direct-r2-status").textContent="DIRECT R2 OFFLINE ("+error.message+"). Existing loader remains available.";
  }
+ directChecked=true;drawQuick();
  $("stage").textContent=directReady?"STAGE DIRECTLY TO PRIVATE R2 ↗":"STAGE THIS CRATE ↗";
+}
+async function lookupExactHash(hash){
+ const {data,error}=await db.from("humkin_radio_tracks")
+   .select("id,sha256,bytes,kind,enabled,published_at,storage_provider,r2_upload_verified_at")
+   .eq("sha256",hash).maybeSingle();
+ if(error)throw Error("Could not check the existing catalog. Retry.");
+ return data;
+}
+async function quickAdd(){
+ if(busy||!activeUser||!directReady||!selected.length)return;
+ const tasks=selected.filter(item=>item.status!=="ON RADIO"&&item.status!=="ALREADY ON RADIO");
+ if(!tasks.length)return;
+ setBusy(true);stopRequested=false;
+ let next=0,completed=0,added=0,already=0,failed=0;
+ const byHash=new Map();
+ $("progress").value=0;
+ const update=()=>feedback(added+" added to radio · "+already+" already on radio · "+failed+" need retry · "+(tasks.length-completed)+" remaining");
+ try{
+   await ensureSession();await scanPromise;
+   await refreshDirectStatus();
+   if(!directReady)throw Error("HUMKIN upload connection unavailable. Your files have not been changed.");
+   async function one(item){
+     item.error="";item.status="Preparing";drawQueue();
+     try{
+       if(item.kind==="bumper")throw Error("Spoken features are in Advanced. Choose song or single.");
+       if(!(item.duration>=1&&item.duration<=14400))item.duration=await getDuration(item.file);
+       if(!item.title.trim()||!item.artist.trim()||!item.album.trim())throw Error("A title, artist and album are required. Edit in Advanced.");
+       const mp3=isWav(item.file)||isM4a(item.file)?await convertWav(item):item.file;
+       if(mp3.size>MAX_FILE)throw Error("Listening copy exceeds 50 MiB. Make a smaller MP3 first.");
+       const hash=await digest(mp3);
+       await assertTowerSource(item,mp3===item.file?hash:await digest(item.file));
+       if(byHash.has(hash)){
+         await byHash.get(hash);
+         item.status="ALREADY ON RADIO";already++;return;
+       }
+       const request=(action,fields)=>r2Direct(db,action,fields);
+       const record={sha256:hash,bytes:mp3.size,original_name:item.file.name,
+          title:item.title.trim(),artist:item.artist.trim(),album:item.album.trim(),
+          duration_seconds:item.duration,kind:"song",is_single:item.kind==="single"};
+       const job=addToRadio({hash,mp3,record,lookup:lookupExactHash,request,put:putPrivateMp3,
+          onState:state=>{item.status=state;drawQueue()},onProgress:(done,total)=>{item.status="Uploading "+Math.floor(100*done/Math.max(1,total))+"%";drawQueue()}});
+       byHash.set(hash,job);
+       const result=await job;
+       if(result.status==="published"){added++;item.status="ON RADIO";}
+       else{already++;item.status="ALREADY ON RADIO";}
+     }catch(error){failed++;item.status="ERROR";item.error=error.message;log(item.file.name+" — "+error.message)}
+     finally{completed++;$("progress").value=100*completed/tasks.length;drawQueue();update();}
+   }
+   await Promise.all(Array.from({length:Math.min(3,tasks.length)},async()=>{
+     while(next<tasks.length&&!stopRequested)await one(tasks[next++]);
+   }));
+   feedback(added+" added to HUMKIN · "+already+" already on radio · "+failed+" need retry"+(stopRequested?" · stopped between songs":"")+". Songs are available to catalog-based playlists; Cloud HOUSE is updated on its own schedule.");
+ }catch(error){feedback(error.message)}
+ finally{
+   try{await loadKnown()}catch(error){log("Catalog refresh: "+error.message)}
+   setBusy(false);
+ }
 }
 // Each item can be retried by pressing Stage again or by reselecting the folder.
 // Completed hashes are deduplicated against the authoritative catalog.
@@ -326,7 +437,7 @@ async function stageDirect(){
  let next=0,uploaded=0,skipped=0,failed=0,finished=0;
  const setProgress=()=>{$("progress").value=tasks.length?100*finished/tasks.length:0;};
  const runOne=async item=>{
-  item.status="PREPARING";drawQueue();
+  item.status="PREPARING";item.error="";drawQueue();
   try{
    if(!(item.duration>=1&&item.duration<=14400))item.duration=await getDuration(item.file);
    if(!item.title.trim()||!item.artist.trim()||!item.album.trim())
@@ -358,7 +469,7 @@ async function stageDirect(){
    }
    uploaded++;item.status="STAGED";
   }catch(error){
-   failed++;item.status="ERROR";log(item.file.name+" — "+error.message);
+   failed++;item.status="ERROR";item.error=error.message;log(item.file.name+" — "+error.message);
   }finally{finished++;setProgress();drawQueue();}
  };
  try{
@@ -388,7 +499,7 @@ async function stage(){
      if(stopRequested)break;
      const item=selected[k];
      if(item.status==="STAGED"||item.status==="DUPLICATE")continue;
-     item.status="PREPARING";drawQueue();
+     item.status="PREPARING";item.error="";drawQueue();
      try{
        if(!(item.duration>0&&item.duration<14400))item.duration=await getDuration(item.file);
        if(!item.title.trim()||!item.artist.trim()||!item.album.trim())
@@ -428,7 +539,7 @@ async function stage(){
        known.unshift(data);drafts.unshift(data);uploaded++;
        item.status="STAGED";drawQueue();
        feedback("Private: "+data.title+" · "+uploaded+" of "+selected.length+" new songs staged.");
-     }catch(err){failed++;item.status="ERROR";drawQueue();log(item.file.name+" — "+err.message)}
+     }catch(err){failed++;item.status="ERROR";item.error=err.message;drawQueue();log(item.file.name+" — "+err.message)}
    }
    feedback("Crate finished: "+uploaded+" staged, "+skipped+" duplicates, "+failed+" errors. Explicitly publish when ready.");
  }finally{
@@ -476,23 +587,26 @@ async function refreshR2Status(){
  }catch(err){$("r2-storage-note").textContent="R2 connection: "+err.message}
 }
 async function publish(){
- if(busy)return;
- try{await ensureSession();await loadKnown()}catch(err){feedback(err.message);return}
- const songDrafts=drafts.filter(row=>row.kind!=="bumper"&&
-   (row.storage_provider!=="r2_private"||row.r2_upload_verified_at));
- if(!songDrafts.length)return;
- if(!confirm("Approve and publish all "+songDrafts.length+" SONG/SINGLE draft(s)? Single designations are retained. Bumpers require individual review."))return;
- setBusy(true);let live=0,failed=0;
+ if(busy||!reviewed.size)return;
+ const snapshot=new Map(reviewed);
+ setBusy(true);
+ let live=0,failed=0;
  try{
+   await ensureSession();await loadKnown();
+   const songDrafts=reviewedRows(drafts.filter(row=>row.kind!=="bumper"),snapshot);
+   if(!songDrafts?.length)return feedback("Selected drafts changed or are unavailable. Clear selection and review again.");
+   const albums=[...new Set(songDrafts.map(row=>row.album||"(no album)"))];
+   const summary=albums.slice(0,6).join(", ")+(albums.length>6?" and "+(albums.length-6)+" more":"");
+   if(!confirm("Approve and publish exactly "+songDrafts.length+" selected SONG/SINGLE draft(s) from "+summary+"? All other drafts stay private. Confirm you own or have permission to air these recordings."))return;
    for(const row of songDrafts){
      try{
        const provider=await publishStorage(row);
-       live++;log("ON AIR via "+provider+": "+row.title);
+       live++;reviewed.delete(row.id);log("ON AIR via "+provider+": "+row.title);
      }catch(err){failed++;log("Publication failed for "+row.title+": "+err.message)}
    }
    feedback("Published "+live+" songs to the approved catalog. "+failed+
      " need retry. Same-Time/TOWER may pick them up on refresh; the independent Cloud HOUSE HLS schedule does NOT rebuild automatically yet.");
- }finally{setBusy(false);try{await loadKnown()}catch(err){log(err.message)}}
+ }catch(err){feedback(err.message)}finally{try{await loadKnown()}catch(err){log(err.message)}setBusy(false)}
 }
 
 
@@ -511,6 +625,7 @@ async function publishOne(selectedRow){
  setBusy(true);
  try{
    const provider=await publishStorage(row);
+   reviewed.delete(row.id);
    feedback("PUBLISHED TO CATALOG + ENABLED via "+provider+" · "+row.title+
      ". Browser/TOWER eligibility is updated, but Cloud HOUSE still needs a separately reviewed schedule publication. Check a real receiver for playback.");
  }catch(err){feedback("Could not publish "+row.title+": "+err.message)}
@@ -528,8 +643,16 @@ for(const event of ["dragenter","dragover"]){drop.addEventListener(event,e=>{e.p
 for(const event of ["dragleave","drop"]){drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove("over")})}
 drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
 $("stage").addEventListener("click",stage);
+$("quick-add").addEventListener("click",quickAdd);
+$("quick-reconnect").addEventListener("click",refreshDirectStatus);
+$("advanced-toggle").addEventListener("click",()=>setAdvanced(!advanced));
+window.addEventListener("hashchange",revealLinkedPanel);
+revealLinkedPanel();
 $("cancel").addEventListener("click",()=>{stopRequested=true;feedback("Finishing the current file, then stopping.")});
 $("clear").addEventListener("click",()=>{selected=[];$("pick").value="";$("pick-folder").value="";$("tower-note").textContent="No Tower folder selected.";drawQueue()});
+$("draft-search").addEventListener("input",drawDrafts);
+$("select-drafts").addEventListener("click",()=>{if(busy||!activeUser)return;for(const row of drafts){if(eligibleDraft(row)&&draftMatches(row,$("draft-search").value))reviewed.set(row.id,reviewKey(row))}drawDrafts()});
+$("clear-drafts").addEventListener("click",()=>{reviewed.clear();drawDrafts()});
 $("publish").addEventListener("click",publish);
 $("refresh-drafts").addEventListener("click",async()=>{try{await ensureSession();await loadKnown()}catch(e){feedback(e.message)}});
 $("send-link").addEventListener("click",async()=>{
@@ -577,14 +700,16 @@ $("verify-link").addEventListener("click",async()=>{
      ". Request a NEW email and copy its link without opening it.";
  }finally{$("verify-link").disabled=false;token=null}
 });
-$("sign-out").addEventListener("click",async()=>{await db.auth.signOut();activeUser=null;drafts=[];known=[];drawAuth();featureDesk?.refresh();livingControl?.refresh();$("draft-list").textContent="Sign in to view drafts."});
+$("sign-out").addEventListener("click",async()=>{await db.auth.signOut();activeUser=null;directReady=false;directChecked=false;reviewed.clear();drafts=[];known=[];drawAuth();featureDesk?.refresh();livingControl?.refresh();$("draft-list").textContent="Sign in to view drafts."});
 async function updateSession(){
  const {data,error}=await db.auth.getSession();
  const user=data?.session?.user;
- activeUser=user?.email?.toLowerCase()===OWNER?user:null;
+ const nextUser=user?.email?.toLowerCase()===OWNER?user:null;
+ if(activeUser?.id!==nextUser?.id){reviewed.clear();known=[];drafts=[];directReady=false;directChecked=false;}
+ activeUser=nextUser;
  drawAuth();
  if(user&&!activeUser)$("auth-message").textContent="This account is not the designated HUMKIN owner.";
- if(activeUser){$("auth-message").textContent="Crate unlocked.";try{await loadKnown();await refreshR2Status();await refreshDirectStatus()}catch(e){feedback("Catalog unavailable: "+e.message)}}
+ if(activeUser){$("auth-message").textContent="Crate unlocked.";await refreshDirectStatus();try{await loadKnown();await refreshR2Status()}catch(e){log("Advanced catalog refresh: "+e.message)}}
  else if(error)log("Authentication: "+error.message);
 }
 db.auth.onAuthStateChange((_event,_session)=>{setTimeout(updateSession,0)});
