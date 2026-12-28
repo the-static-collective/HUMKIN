@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HUMKIN · Face Workshop</title><style>
+:root{color-scheme:light;--ink:#1b2530;--dark:#172b36;--mint:#bcebd5;--cream:#fcf8ec;--line:#c4d4cb}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f0e7;font:15px/1.45 system-ui,sans-serif}button,input,select,textarea{font:inherit}button{border:1px solid #304653;border-radius:8px;padding:9px 12px;color:var(--ink);background:white;font-weight:650;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--mint);font-weight:800}.tag{font:750 12px monospace;letter-spacing:1.1px;text-transform:uppercase;color:#53685e}.mast{background:var(--dark);color:#fffae8;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.mast strong{font-size:23px}.mast .tag{color:#bbd9ce}.mast a{color:inherit}.mast p{margin:4px 0}.band{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.work{padding:18px;max-width:1500px;margin:auto}.topbar{display:flex;gap:12px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}.grid{display:grid;grid-template-columns: minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start}.paper{background:white;border:1px solid var(--line);border-radius:14px;padding:15px}.paper h2{font-size:17px;margin:0 0 10px}.paper h3{font-size:14px;margin:0 0 6px}label{display:block;font-weight:650;font-size:12px;margin:8px 0 4px}input:not([type=file]),textarea,select{border:1px solid #81978d;border-radius:8px;background:white;color:var(--ink);padding:9px;width:100%;min-width:0}input[type=file]{max-width:100%}textarea{resize:vertical;min-height:70px}.item{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px;background:#fcfcf8;min-width:0}.item.active{border:2px solid #3c6b55}.item .band button{padding:6px 10px}.item>button:first-child{width:100%;text-align:left;border:0;background:transparent;padding:4px 0}.palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}details{margin:10px 0}summary{font-weight:700;cursor:pointer}.page-preview{padding:10px;background:#c5d7ca}.preview-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 7px 10px}.preview-wrap{display:flex;justify-content:center}iframe{border:1px solid #738a7b;border-radius:10px;width:100%;height:700px;background:white}.phone iframe{max-width:390px}.error{color:#9a2a28}.note{font-size:12px;color:#567068}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#status{min-height:24px}#source-info{overflow-wrap:anywhere}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}footer{font-size:12px;color:#53685e;margin:15px 0}@media(max-width:780px){.work{padding:10px}.grid{grid-template-columns:1fr}.paper{padding:12px}.mast{padding:14px}.page-preview{order:-1}.preview-wrap iframe{height:440px}.topbar{align-items:stretch}.band button{min-height:40px}}
+</style></head><body>
+<header class="mast"><div><div class="tag">HUMKIN ✳ / FACE WORKSHOP 001</div><strong>Make the radio yours.</strong><p>Build a page from existing instruments. Edit it. Take it with you.</p></div><a href="https://humkin.abundent.org/fm/">← Actual radio</a></header>
+<main class="work">
+<div class="topbar"><div><label for="project">Project name</label><input id="project" value="HUMKIN"></div><div class="band"><button id="save">Save here</button><button id="project-export">Export editable project</button><button class="primary" id="package">Download site ZIP</button></div></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div class="grid">
+<aside class="paper">
+<h2>Pages</h2>
+<label for="page">Working page</label><select id="page"></select>
+<div class="toolbar"><button id="duplicate-page">Copy page</button><button id="remove-page">Remove page</button></div>
+<label for="starter">Add a page from a template</label><div class="band"><select id="starter"></select><button id="add-page">+ Add page</button></div>
+<details id="page-settings" open><summary>Page settings</summary><label for="page-name">Page title</label><input id="page-name" maxlength="80"><div class="split"><div><label for="theme">Look</label><select id="theme"></select></div><div><label for="audience">Audience</label><select id="audience"><option value="public">Front / visitors</option><option value="owner">Backstage / owner</option></select></div></div><p class="note" id="filename"></p></details>
+<h2>Blocks</h2><div class="palette" id="palette"></div><div id="blocks"></div>
+<section class="item" id="inspector"><h3>Edit selected block</h3><div id="inspector-fields"></div><p class="note" id="source-info"></p></section>
+<div class="toolbar"><button id="template-export">Save page as reusable template</button></div>
+<details><summary>Restore or import</summary><p class="note">Import an exported editable project or single-page template. No external services are needed.</p><input id="import" type="file" accept=".json,application/json"><button id="import-page" disabled>Add imported page(s)</button><button id="import-project" disabled>Open imported project</button></details>
+</aside>
+<section class="paper page-preview" aria-label="Page preview"><div class="preview-bar"><strong>Live layout preview</strong><div class="band"><button id="desktop">Desktop</button><button id="phone">Phone</button><button id="html-export">Save this page HTML</button></div></div><div class="preview-wrap" id="preview-wrap"><iframe title="Design preview (native instruments inactive)" sandbox="" id="preview"></iframe></div><p class="note">Preview doesn't connect to the radio, load audio, sign in or change station controls. Exported pages use the existing native links/player.</p></section>
+</div><footer>Local edits only · no automatic deployment · front and backstage are distinct · reusable project and source manifest travel with the ZIP.</footer></main>
+<script id="source-pins" type="application/json">[{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"index.html","blob":"ababc416d7d51d2250e58fb22d4505baabf0506b","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fm/index.html","blob":"b5550f20575520a8b1238ba8c868a136ea44bd9e","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fm/load/index.html","blob":"7ac1baea5681e5fc886790434428b07c3781c2af","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fm/manage/index.html","blob":"950fc0f42d32de2c0d44843261c5616d1d5031dc","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fm/iphone/index.html","blob":"2895f33207d5e8fe880ac63e27195bd37d0b49fc","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fm/schedule/index.html","blob":"9405481412db4dda05c5c2f0cf66456678b11b41","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fmstudio/index.html","blob":"f5aa27401fad5e5de193c8c3b681c446ca9b15e0","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"fm/mesh-radio/index.html","blob":"3f771d658c92351173d27cc5ab1bb72e89af5d87","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"embed.html","blob":"b1b8cfe2fe3239e09aa51f0a60fdee3eee237f32","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"embed.js","blob":"026091e78c4f968bf2623f9f663cceb78e66ded0","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"47d426de32351e6bbb8946fc0d5eebf43a8a245c","path":"docs/RADIO-HOUSE.md","blob":"56bc9057b27322e029dd8b0758a58ccab885959f","status":"main","use":"route and source design"},{"repo":"the-static-collective/HUMKIN","commit":"941cc8453748fb3ac16194fc6e4f0d4d293c6814","path":"index.html","blob":"562f0ed729655010dcf56c0d262878b54bbe1c96","status":"held PR 218","use":"design influence only; not a live endpoint"},{"repo":"the-static-collective/static-os","commit":"65fb7eea5ec8891a3b56bc47f9387e56f97961bc","path":"workshop/offline/site_forge.py","blob":"d5651a6492ddb49d7d95cc901b08205b7914ca3a","status":"held PR 112","use":"adapt data-only recipe, content separation and bounded export method"}]</script><script>/* HUMKIN studio of faces. Adapted Site Forge's data-only recipe/content boundary.
+ * Native instruments remain at their source-owned routes. No API calls here. */
+(function(root){
+"use strict";
+const BASE="https://humkin.abundent.org",SCHEMA="humkin.face-workshop/v1";
+const THEMES={
+ night:{name:"Night Shift",bg:"#101829",ink:"#fff4df",panel:"#1e2a3d",accent:"#ffda76",muted:"#c0cbcf",border:"#4b6074"},
+ record:{name:"Record sleeve",bg:"#fff1d3",ink:"#211b38",panel:"#fff9ec",accent:"#fbc7cf",muted:"#554d64",border:"#211b38"},
+ tower:{name:"Station desk",bg:"#f1ede4",ink:"#17252f",panel:"#fffdf7",accent:"#c4ffe4",muted:"#53636b",border:"#304452"},
+ orchard:{name:"Orchard",bg:"#dcead9",ink:"#1d352a",panel:"#f9f6e6",accent:"#e9b568",muted:"#536658",border:"#456052"}
+};
+const DOORS={
+ radio:{name:"Listen live",path:"/fm/",source:"fm/index.html",audience:"public",text:"The existing radio and its fallback transports."},
+ studio:{name:"Radio & Records",path:"/fmstudio/",source:"fmstudio/index.html",audience:"public",text:"Explore the dial, the records and the late screen."},
+ album:{name:"The whole record",path:"/",source:"index.html",audience:"public",text:"MUTANT POP and its original full album player."},
+ shelf:{name:"Browse albums",path:"/fm/iphone/?library=1",source:"fm/iphone/index.html",audience:"public",text:"Open the existing record shelf."},
+ schedule:{name:"The lineup",path:"/fm/schedule/",source:"fm/schedule/index.html",audience:"public",text:"Inspect the published Cloud HOUSE schedule."},
+ compost:{name:"The Compost Heap",path:"/fm/mesh-radio/",source:"fm/mesh-radio/index.html",audience:"public",text:"Browse the scattered music inventory in Mesh Radio."},
+ upload:{name:"Add music",path:"/fm/load/",source:"fm/load/index.html",audience:"owner",text:"Choose songs and add them to the radio."},
+ manager:{name:"Station desk",path:"/fm/manage/",source:"fm/manage/index.html",audience:"owner",text:"Edit the library, programming and production."},
+ collections:{name:"Release an album",path:"/fm/load/#collection-library",source:"fm/load/index.html",audience:"owner",text:"Compose an ordered album in the existing collection editor."},
+ feature:{name:"Make a show",path:"/fm/load/#feature-desk",source:"fm/load/index.html",audience:"owner",text:"Prepare a feature or recurring program."},
+ living:{name:"Run the station",path:"/fm/load/#living-control",source:"fm/load/index.html",audience:"owner",text:"Queue, holds, weights and receipts in the existing controls."},
+ mesh:{name:"Index your devices",path:"/fm/mesh-radio/",source:"fm/mesh-radio/index.html",audience:"owner",text:"Open the native inventory tools."}
+};
+const TYPES={
+ hero:{name:"Masthead",source:"index.html",fields:["eyebrow","heading","body"]},
+ text:{name:"Text / editorial note",source:null,fields:["heading","body"]},
+ door:{name:"Working instrument",source:null,fields:["door","heading","body","button"]},
+ player:{name:"Little record player",source:"embed.html",fields:["heading","body","mode","tracks"]},
+ space:{name:"Empty space",source:null,fields:[]}
+};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const known=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function str(v,n,required=false){if(typeof v!=="string"||v.length>n||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)||required&&!v.trim())throw Error("Invalid or oversized text.");return v}
+function exact(obj,keys){if(!obj||Object.getPrototypeOf(obj)!==Object.prototype||Object.keys(obj).sort().join("|")!==keys.slice().sort().join("|"))throw Error("Unsupported fields in page file.");}
+const slug=v=>{if(typeof v!=="string"||!/^[a-z][a-z0-9-]{0,39}$/.test(v)||v==="index"||v==="assets")throw Error("Page address must be a simple lowercase name, not index or assets.");return v};
+function block(type,fields={}){if(!known(TYPES,type))throw Error("Unknown block type.");
+ const defaults={hero:{eyebrow:"HUMKIN ✳",heading:"Music for life.",body:"Find something to listen to."},text:{heading:"A note",body:"Write something here."},door:{door:"radio",heading:"Listen live",body:DOORS.radio.text,button:"Listen"},player:{heading:"A little record player",body:"Press play when you're ready.",mode:"all",tracks:"1,5,9"},space:{}};
+ return {type,...defaults[type],...fields};
+}
+function door(id){if(!known(DOORS,id))throw Error("Unknown instrument.");const d=DOORS[id];return block("door",{door:id,heading:d.name,body:d.text,button:d.name})}
+const STARS={
+ radio:{name:"Radio front",audience:"public",theme:"night",blocks:[block("hero",{heading:"Music for the long way home.",body:"Come in and listen."}),door("radio"),door("shelf"),door("schedule")]},
+ album:{name:"Record sleeve",audience:"public",theme:"record",blocks:[block("hero",{heading:"The whole record is here.",body:"Free music. Pick a song or let the record run."}),block("player"),door("album"),door("shelf")]},
+ season:{name:"Radios & records",audience:"public",theme:"orchard",blocks:[block("hero",{heading:"Find your frequency.",body:"Walk from the dial to the record shelf."}),door("radio"),door("studio"),door("shelf"),door("schedule")]},
+ backstage:{name:"Backstage",audience:"owner",theme:"tower",blocks:[block("hero",{eyebrow:"HUMKIN / PRIVATE OPERATIONS",heading:"What are we making today?",body:"The tools are here when you need them."}),door("upload"),door("collections"),door("manager"),door("feature"),door("living"),door("mesh")]},
+ blank:{name:"Blank page",audience:"public",theme:"record",blocks:[block("hero")]}
+};
+function starter(id,pageId=id){if(!known(STARS,id))throw Error("Unknown starter.");return {id:slug(pageId),...clone(STARS[id])}}
+function newProject(){return {schema:SCHEMA,name:"HUMKIN • my radio house",pages:[starter("radio","home"),starter("album","records"),starter("backstage","backstage")]} }
+function validate(project){
+ exact(project,["schema","name","pages"]);if(project.schema!==SCHEMA)throw Error("Not a HUMKIN Face Workshop project.");
+ str(project.name,100,true);
+ if(!Array.isArray(project.pages)||!project.pages.length||project.pages.length>12)throw Error("Use one to twelve pages.");
+ let ids=new Set;
+ for(const p of project.pages){
+  exact(p,["id","name","audience","theme","blocks"]);slug(p.id);if(ids.has(p.id))throw Error("Duplicate page address.");ids.add(p.id);
+  str(p.name,80,true);if(!["public","owner"].includes(p.audience)||!known(THEMES,p.theme))throw Error("Unknown page style or audience.");
+  if(!Array.isArray(p.blocks)||p.blocks.length>30)throw Error("Use no more than 30 blocks per page.");
+  for(const b of p.blocks){
+   if(!b||!known(TYPES,b.type))throw Error("Unknown block type.");exact(b,["type",...TYPES[b.type].fields]);
+   for(const f of TYPES[b.type].fields)str(b[f],f==="body"?1600:160);
+   if(b.type==="door"){if(!known(DOORS,b.door))throw Error("Unknown instrument.");if(p.audience==="public"&&DOORS[b.door].audience==="owner")throw Error("Owner tools belong on backstage pages.")}
+   if(b.type==="player")playerPath(b);
+  }
+ }
+ return project;
+}
+function playerPath(b){
+ if(b.mode==="all")return "/embed.html?all=1";
+ if(!["track","mix"].includes(b.mode))throw Error("Choose an available player mode.");
+ const a=b.tracks.split(",").map(x=>x.trim());
+ if(a.some(x=>! /^(?:[1-9]|1[0-2])$/.test(x))||a.length!==(b.mode==="track"?1:3)||new Set(a).size!==a.length)throw Error("Enter one track number or three distinct numbers, from 1 to 12.");
+ return "/embed.html?"+(b.mode==="track"?"track="+a[0]:"mix="+a.map(x=>x.padStart(2,"0")).join("."));
+}
+const css=t=>`*{box-sizing:border-box}body{margin:0;background:${t.bg};color:${t.ink};font:16px/1.55 system-ui,sans-serif}header,main,footer{max-width:850px;margin:auto;padding:24px}header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid ${t.border}}.brand{font-weight:900;font-size:20px}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:inherit}.hero{padding:36px 0 26px}.tag{letter-spacing:.12em;font:700 13px monospace;color:${t.muted}}h1{font-size:clamp(42px,8vw,84px);letter-spacing:-.055em;line-height:.96;margin:16px 0}h2{font-size:26px;line-height:1.15;margin:8px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}.panel{padding:24px;margin:15px 0;background:${t.panel};border:1px solid ${t.border};border-radius:15px}.action{display:inline-block;padding:11px 17px;border-radius:10px;background:${t.accent};color:#211b38;font-weight:800;text-decoration:none;overflow-wrap:anywhere}.note{color:${t.muted};font-size:13px}.space{height:42px}iframe{width:100%;height:420px;border:1px solid ${t.border};border-radius:10px;background:#fff7ea}footer{color:${t.muted};font-size:13px}@media(max-width:480px){header,main,footer{padding:15px}.panel{padding:17px}}`;
+function outputFilename(p){return p.id+".html"}
+function render(project,id,{preview=false}={}){
+ validate(project);const p=project.pages.find(x=>x.id===id);if(!p)throw Error("Page is missing.");
+ // Front and backstage stay separate. Owner-only links invoke existing auth.
+ const nav=project.pages.filter(x=>x.audience===p.audience).map(x=>'<a href="'+(preview?"#":outputFilename(x))+'">'+esc(x.name)+'</a>').join("");
+ const showLink=(label,path)=>preview?'<span class="action">'+esc(label)+' ↗</span>':'<a class="action" href="'+esc(BASE+path)+'" rel="noopener">'+esc(label)+' ↗</a>';
+ const blocks=p.blocks.map(b=>{
+  if(b.type==="hero")return '<section class="hero"><p class="tag">'+esc(b.eyebrow)+'</p><h1>'+esc(b.heading)+'</h1><p>'+esc(b.body)+'</p></section>';
+  if(b.type==="space")return '<div class="space" aria-hidden="true"></div>';
+  if(b.type==="door"){const d=DOORS[b.door];return '<section class="panel"><p class="tag">'+esc(d.audience==="owner"?"OWNER TOOL":"HUMKIN INSTRUMENT")+'</p><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+showLink(b.button||d.name,d.path)+'</section>'}
+  if(b.type==="player"){const path=playerPath(b);return '<section class="panel"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+(preview?'<div class="panel"><p class="tag">NATIVE PLAYER / '+esc(b.mode)+'</p><p>▶ Little record player · activates on exported page</p></div>':'<iframe title="HUMKIN little record player" src="'+esc(BASE+path)+'" loading="lazy" referrerpolicy="no-referrer"></iframe>')+showLink("Open player",path)+'</section>'}
+  return '<section class="panel"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p></section>';
+ }).join("");
+ const csp="default-src 'none'; style-src 'unsafe-inline'; frame-src "+BASE+"; base-uri 'none'; form-action 'none'";
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(p.name)+'</title><style>'+css(THEMES[p.theme])+'</style></head><body><header><span class="brand">HUMKIN ✳</span><nav aria-label="Pages">'+nav+'</nav></header><main>'+blocks+'</main><footer>'+esc(project.name)+(p.audience==="owner"?" · Owner tools require existing HUMKIN sign-in":"")+'</footer></body></html>';
+}
+function makeTemplate(p){validate({schema:SCHEMA,name:p.name,pages:[p]});return {schema:SCHEMA,name:p.name,pages:[clone(p)]}}
+function packFiles(project,pins){
+ validate(project);
+ const files=Object.fromEntries(project.pages.map(p=>[outputFilename(p),render(project,p.id)]));
+ // Index opens the first public page, or first backstage page when owner-only.
+ const home=project.pages.find(p=>p.audience==="public")||project.pages[0];
+ files["index.html"]=render(project,home.id);
+ files["project.json"]=JSON.stringify(project,null,2);files["source-manifest.json"]=JSON.stringify({schema:"humkin.face-source/v1",pins,boundary:"Source-backed layout and native route links; no server, credentials, audio copying or autonomous publication."},null,2);
+ files["readme.txt"]="Open index.html. Each .html file is a complete authored page. Native HUMKIN doors and the little player use the live HUMKIN site when online. project.json is editable in Face Workshop. Owner authentication remains with HUMKIN. If hosting the public pages, leave backstage files out unless wanted. This package does not deploy anything.";
+ return files;
+}
+// Bounded, deterministic uncompressed ZIP. UTF-8 names, CRC-32, no timestamps.
+function zip(files){
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ const crc=b=>{let c=0xffffffff;for(const byte of b){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^(0xedb88320&-(c&1))}return(c^0xffffffff)>>>0};
+ const u=(len)=>new Uint8Array(len),put=(a,o,v,n=4)=>{const d=new DataView(a.buffer);n===2?d.setUint16(o,v,true):d.setUint32(o,v,true)};
+ for(const [name,text] of Object.entries(files)){
+  if(!/^[a-z0-9.-]+$/.test(name))throw Error("Unsafe package path.");const fn=enc.encode(name),b=enc.encode(text),sum=crc(b);
+  const l=u(30);put(l,0,0x04034b50);put(l,4,20,2);put(l,6,0x800,2);put(l,12,33,2);put(l,14,sum);put(l,18,b.length);put(l,22,b.length);put(l,26,fn.length,2);
+  parts.push(l,fn,b);
+  const c=u(46);put(c,0,0x02014b50);put(c,4,20,2);put(c,6,20,2);put(c,8,0x800,2);put(c,14,33,2);put(c,16,sum);put(c,20,b.length);put(c,24,b.length);put(c,28,fn.length,2);put(c,42,off);central.push(c,fn);
+  off+=l.length+fn.length+b.length;
+ }
+ const e=u(22),count=Object.keys(files).length,cdBytes=central.reduce((s,a)=>s+a.length,0);put(e,0,0x06054b50);put(e,8,count,2);put(e,10,count,2);put(e,12,cdBytes);put(e,16,off);
+ const out=u(off+cdBytes+22);let pos=0;for(const part of [...parts,...central,e]){out.set(part,pos);pos+=part.length}return out;
+}
+const api={BASE,SCHEMA,THEMES,DOORS,TYPES,STARS,clone,block,door,starter,newProject,validate,playerPath,render,packFiles,makeTemplate,zip};
+if(typeof module!=="undefined")module.exports=api;else root.HumkinComposer=api;
+})(typeof globalThis==="undefined"?this:globalThis);
+</script><script>(function(){
+"use strict";const C=HumkinComposer,$=id=>document.getElementById(id),pins=JSON.parse($("source-pins").textContent),KEY="humkin.face-workshop/v1";
+let data=C.newProject(),pageId=data.pages[0].id,selected=0,pending=null,timer=null;
+try{const saved=localStorage.getItem(KEY);if(saved){data=C.validate(JSON.parse(saved));pageId=data.pages[0].id}}catch(e){$("status").textContent="Saved project not readable. A clean workspace is open."}
+const page=()=>data.pages.find(p=>p.id===pageId)||data.pages[0],item=()=>page().blocks[selected];
+const el=(tag,text,attrs={})=>{const n=document.createElement(tag);if(text!==null&&text!==undefined)n.textContent=text;for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);return n};
+function msg(s,error=false){$("status").textContent=s;$("status").classList.toggle("error",error)}
+function button(label,action,disabled=false){const b=el("button",label,{type:"button"});b.disabled=disabled;b.onclick=action;return b}
+function options(node,rows,value){node.replaceChildren();for(const [k,t]of rows){const o=el("option",t,{value:k});node.append(o)}node.value=value}
+function nextId(raw){let stem=String(raw).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,29);if(!/^[a-z]/.test(stem)||["index","assets"].includes(stem))stem="page";let id=stem,n=2;while(data.pages.some(p=>p.id===id))id=stem+"-"+n++;return id}
+function refreshPreview(){clearTimeout(timer);timer=setTimeout(()=>{try{$("preview").srcdoc=C.render(data,pageId,{preview:true})}catch(e){msg(e.message,true)}},80)}
+function change(){refreshPreview();msg("Editing locally. Save here or export when ready.")}
+function draw(){
+ if(!data.pages.some(p=>p.id===pageId)){pageId=data.pages[0].id;selected=0}const p=page();
+ $("project").value=data.name;options($("page"),data.pages.map(x=>[x.id,x.name+" · "+x.audience]),pageId);
+ $("page-name").value=p.name;options($("theme"),Object.entries(C.THEMES).map(([id,x])=>[id,x.name]),p.theme);$("audience").value=p.audience;
+ $("filename").textContent=p.id+".html · "+p.audience;$("remove-page").disabled=data.pages.length===1;
+ options($("starter"),Object.entries(C.STARS).map(([id,x])=>[id,x.name]),"radio");
+ $("palette").replaceChildren();
+ for(const type of Object.keys(C.TYPES)){
+   let title=C.TYPES[type].name; $("palette").append(button("+ "+title,()=>{if(p.blocks.length>=30)return msg("Page is full.",true);let b=type==="door"?C.door(p.audience==="owner"?"upload":"radio"):C.block(type);p.blocks.push(b);selected=p.blocks.length-1;draw();change()}))
+ }
+ $("blocks").replaceChildren();
+ p.blocks.forEach((b,i)=>{
+   const box=el("div",null,{class:"item"+(i===selected?" active":"")});box.append(button((i+1)+". "+(b.heading||C.TYPES[b.type].name),()=>{selected=i;draw()}));
+   const row=el("div",null,{class:"band"});row.append(button("↑",()=>move(i,-1),i===0),button("↓",()=>move(i,1),i===p.blocks.length-1),button("Copy",()=>{if(p.blocks.length>=30)return msg("Page is full.",true);p.blocks.splice(i+1,0,C.clone(b));selected=i+1;draw();change()}),button("Remove",()=>{p.blocks.splice(i,1);selected=Math.max(0,Math.min(i,p.blocks.length-1));draw();change()}));box.append(row);$("blocks").append(box)
+ });
+ drawInspector();refreshPreview();
+}
+function move(i,delta){const p=page(),j=i+delta;if(j<0||j>=p.blocks.length)return;[p.blocks[i],p.blocks[j]]=[p.blocks[j],p.blocks[i]];selected=j;draw();change()}
+function drawInspector(){
+ const b=item(),target=$("inspector-fields");target.replaceChildren();if(!b){$("source-info").textContent="Add a block to begin.";return}
+ for(const key of C.TYPES[b.type].fields){
+  const caption={door:"Instrument",heading:"Heading",body:"Description",button:"Button label",eyebrow:"Small heading",mode:"Playlist mode",tracks:"Track numbers, comma separated"}[key]||key;
+  const f=el("div"),lab=el("label",caption,{for:"field-"+key});let input;
+  if(key==="door"){input=el("select",null,{id:"field-"+key});const allowed=Object.entries(C.DOORS).filter(([id,r])=>page().audience==="owner"||r.audience==="public");options(input,allowed.map(([id,r])=>[id,r.name]),b[key]);input.onchange=()=>{const replacement=C.door(input.value);Object.assign(b,replacement);draw();change()}}
+  else if(key==="mode"){input=el("select",null,{id:"field-"+key});options(input,[["all","Whole MUTANT POP album"],["track","One track"],["mix","Three-song mix"]],b[key]);input.onchange=()=>{b.mode=input.value;if(b.mode==="track")b.tracks="1";if(b.mode==="mix")b.tracks="1,5,9";draw();change()}}
+  else{input=el(key==="body"?"textarea":"input",null,{id:"field-"+key,maxlength:key==="body"?"1600":"160"});input.value=b[key];input.oninput=()=>{b[key]=input.value;change();const selectedButton=$("blocks").querySelector(".active > button");if(selectedButton&&key==="heading")selectedButton.textContent=(selected+1)+". "+(b.heading||C.TYPES[b.type].name)}}
+  if(key==="tracks"&&b.mode==="all")continue;f.append(lab,input);target.append(f);
+ }
+ const source=b.type==="door"?C.DOORS[b.door].source:C.TYPES[b.type].source, pin=pins.find(x=>x.path===source&&x.status==="main");
+ $("source-info").replaceChildren();if(pin){$("source-info").append(document.createTextNode("Source: "));const link=el("a",source,{href:"https://github.com/"+pin.repo+"/blob/"+pin.commit+"/"+pin.path,target:"_blank",rel:"noopener"});$("source-info").append(link)}else $("source-info").textContent="New authored material (no executable donor)."
+}
+function addPage(p){if(data.pages.length>=12)throw Error("Project already has twelve pages.");const q=C.clone(p);q.id=nextId(q.id);data.pages.push(q);pageId=q.id;selected=0;draw();change()}
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=el("a",null,{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+function guarded(fn){return()=>{try{fn()}catch(e){msg(e.message,true)}}}
+$("project").oninput=()=>{data.name=$("project").value;change()};$("page").onchange=()=>{pageId=$("page").value;selected=0;draw()};
+$("page-name").oninput=()=>{page().name=$("page-name").value;change()};
+$("theme").onchange=()=>{page().theme=$("theme").value;change()};$("audience").onchange=()=>{const p=page(),old=p.audience;p.audience=$("audience").value;try{C.validate(data);draw();change()}catch(e){p.audience=old;$("audience").value=old;msg(e.message,true)}};
+$("add-page").onclick=guarded(()=>addPage(C.starter($("starter").value)));$("duplicate-page").onclick=guarded(()=>addPage({...page(),name:page().name+" copy"}));
+$("remove-page").onclick=guarded(()=>{if(data.pages.length<2)return;data.pages=data.pages.filter(x=>x.id!==pageId);pageId=data.pages[0].id;selected=0;draw();change()});
+$("save").onclick=guarded(()=>{C.validate(data);localStorage.setItem(KEY,JSON.stringify(data));msg("Saved on this browser. Export a project to move it to another machine.")});
+$("project-export").onclick=guarded(()=>{C.validate(data);download("humkin-face-project.json",JSON.stringify(data,null,2),"application/json");msg("Editable project exported.")});
+$("template-export").onclick=guarded(()=>{const t=C.makeTemplate(page());download(pageId+"-template.json",JSON.stringify(t,null,2),"application/json");msg("Reusable page template exported.")});
+$("html-export").onclick=guarded(()=>{download(pageId+".html",C.render(data,pageId),"text/html");msg("Standalone page exported. Nothing deployed.")});
+$("package").onclick=guarded(()=>{const files=C.packFiles(data,pins);download("humkin-site-package.zip",C.zip(files),"application/zip");msg("Site ZIP exported: HTML pages, editable project and source manifest.")});
+$("phone").onclick=()=>{$("preview-wrap").classList.add("phone")};$("desktop").onclick=()=>{$("preview-wrap").classList.remove("phone")};
+$("import").onchange=async()=>{pending=null;$("import-page").disabled=true;$("import-project").disabled=true;try{const f=$("import").files[0];if(!f)return;if(f.size>1024*1024)throw Error("Project file too large.");pending=C.validate(JSON.parse(await f.text()));$("import-page").disabled=false;$("import-project").disabled=false;msg("Imported "+pending.pages.length+" page(s) ready. Choose to add or open.")}catch(e){msg(e.message,true)}};
+$("import-page").onclick=guarded(()=>{if(!pending)return;if(data.pages.length+pending.pages.length>12)throw Error("Too many pages; open as separate project.");for(const p of pending.pages)addPage(p);msg("Added imported pages; existing pages kept.")});
+$("import-project").onclick=guarded(()=>{if(!pending)return;data=C.clone(pending);pageId=data.pages[0].id;selected=0;draw();msg("Opened imported project (save to keep locally).")});
+draw();
+})();
+</script>
+</body></html>
