@@ -126,5 +126,29 @@
     "blob": "3f9bd74ea945bdac2a11880c8fcb2c36585f4a94",
     "status": "vendored",
     "role": "Exact native Weaver source; browser wrapper adapts module boundaries only."
+  },
+  {
+    "repo": "the-static-collective/HUMKIN",
+    "commit": "07718e24639e6179957852343ccd5b23fd4c3842",
+    "path": "fm/orchard/index.html",
+    "blob": "57f8c480b0b498e9de1dffb8f56d00853079ade0",
+    "status": "main",
+    "use": "native Orchard retained; read-only graphic projection"
+  },
+  {
+    "repo": "the-static-collective/HUMKIN",
+    "commit": "07718e24639e6179957852343ccd5b23fd4c3842",
+    "path": "fm/orchard/model.js",
+    "blob": "00380720d2bd41cc31cd9d6d588de71b6bc083e4",
+    "status": "main",
+    "use": "native Orchard retained; read-only graphic projection"
+  },
+  {
+    "repo": "the-static-collective/HUMKIN",
+    "commit": "07718e24639e6179957852343ccd5b23fd4c3842",
+    "path": "fm/orchard/orchard.js",
+    "blob": "2f884f5d3964fa47a4c431ec30792a6ff4b573b4",
+    "status": "main",
+    "use": "native Orchard retained; read-only graphic projection"
   }
 ]
