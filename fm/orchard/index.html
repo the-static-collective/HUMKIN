@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="./orchard.css">
 <script defer src="./model.js"></script>
 <script defer src="./night-watch.js"></script>
+<link rel="stylesheet" href="./comic-world.css">
+<script defer src="../../compose/comic-cover.js"></script>
+<script defer src="./comic-world.js"></script>
+<script defer src="./comic-world-ui.js"></script>
 <script defer src="./orchard.js"></script>
 <script defer src="./night-watch-ui.js"></script>
 </head>
@@ -21,6 +25,18 @@
   <nav aria-label="Station links"><a href="../">THE DIAL ↗</a><a href="../top42/">TOP 42 ↗</a><a href="../../">THE ALBUM ↗</a></nav>
 </header>
 <main>
+<div id="comic-switch"><button id="comic-toggle" type="button" aria-pressed="false">Comic Orchard</button><small>Same room, same music, same local collection.</small></div>
+<section id="comic-world" hidden aria-label="The illustrated listening world">
+ <div class="comic-splash"><img id="comic-cover" alt="A golden sun, strange radio tower, green workshop and floating carp in an illustrated world"><div class="comic-mast"><p>HUMKIN · THE LIVING FREQUENCY / CARP-9</p><h1>The Orchard That Hears.</h1></div></div>
+ <div class="comic-radio"><button id="comic-listen" type="button">▶ Listen to the Orchard</button><span id="comic-now-playing" role="status">HUMKIN RADIO</span></div>
+ <div class="comic-grid">
+  <article class="comic-panel"><p class="comic-issue" id="comic-issue"></p><h2 id="comic-page-title"></h2><p class="comic-story" id="comic-story"></p><p class="comic-evidence" id="comic-evidence"></p>
+   <div class="comic-controls"><button type="button" id="comic-prev">← Earlier</button><button type="button" id="comic-next-page">Later →</button><button type="button" id="comic-latest">Latest</button></div><p class="comic-evidence" id="comic-next"></p><a id="comic-offer" href="#collection">Find something ↗</a>
+  </article>
+  <article class="comic-panel"><p class="comic-issue">The evolving world</p><h2>Little distant lights.</h2><div class="comic-map" id="comic-map"></div></article>
+ </div>
+</section>
+
 <section class="title-card">
   <p class="eyebrow">DEPARTMENT OF SMALL, SURPRISING THINGS · ORCHARD 001</p>
   <h1>THE LITTLE<br><em>LISTENING WORLD.</em></h1>

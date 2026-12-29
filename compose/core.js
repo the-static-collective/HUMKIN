@@ -3,14 +3,17 @@
 (function(root){
 "use strict";
 const Wardrobe=typeof module!=="undefined"?require("./wardrobe.js"):root.HumkinWardrobe;
+const ComicArt=typeof module!=="undefined"?require("./comic-cover.js"):root.HumkinComicArt;
 const BASE="https://humkin.abundent.org",SCHEMA="humkin.face-workshop/v1";
 const THEMES={
+ comic:{name:"Graphic novel",bg:"#171e26",ink:"#fff0d3",panel:"#f7ebce",accent:"#f0c963",muted:"#c6bda7",border:"#18141b"},
  night:{name:"Night Shift",bg:"#101829",ink:"#fff4df",panel:"#1e2a3d",accent:"#ffda76",muted:"#c0cbcf",border:"#4b6074"},
  record:{name:"Record sleeve",bg:"#fff1d3",ink:"#211b38",panel:"#fff9ec",accent:"#fbc7cf",muted:"#554d64",border:"#211b38"},
  tower:{name:"Station desk",bg:"#f1ede4",ink:"#17252f",panel:"#fffdf7",accent:"#c4ffe4",muted:"#53636b",border:"#304452"},
  orchard:{name:"Orchard",bg:"#dcead9",ink:"#1d352a",panel:"#f9f6e6",accent:"#e9b568",muted:"#536658",border:"#456052"}
 };
 const DOORS={
+ comic:{name:"Enter the Comic Orchard",path:"/fm/orchard/?face=comic",source:"fm/orchard/index.html",audience:"public",text:"The same listening room, told as a living graphic novel."},
  radio:{name:"Listen live",path:"/fm/",source:"fm/index.html",audience:"public",text:"The existing radio and its fallback transports."},
  studio:{name:"Radio & Records",path:"/fmstudio/",source:"fmstudio/index.html",audience:"public",text:"Explore the dial, the records and the late screen."},
  album:{name:"The whole record",path:"/",source:"index.html",audience:"public",text:"MUTANT POP and its original full album player."},
@@ -43,6 +46,7 @@ function block(type,fields={}){if(!known(TYPES,type))throw Error("Unknown block 
 }
 function door(id){if(!known(DOORS,id))throw Error("Unknown instrument.");const d=DOORS[id];return block("door",{door:id,heading:d.name,body:d.text,button:d.name})}
 const STARS={
+ comic:{name:"The Orchard That Hears · graphic novel",audience:"public",theme:"comic",blocks:[block("hero",{eyebrow:"HUMKIN · THE LIVING FREQUENCY",heading:"The Orchard That Hears.",body:"The radio plays. The world grows. CARP-9 is waiting for another strange little discovery."}),door("comic"),door("radio"),door("shelf")]},
  radio:{name:"Radio front",audience:"public",theme:"night",blocks:[block("hero",{heading:"Music for the long way home.",body:"Come in and listen."}),door("radio"),door("shelf"),door("schedule")]},
  album:{name:"Record sleeve",audience:"public",theme:"record",blocks:[block("hero",{heading:"The whole record is here.",body:"Free music. Pick a song or let the record run."}),block("player"),door("album"),door("shelf")]},
  season:{name:"Radios & records",audience:"public",theme:"orchard",blocks:[block("hero",{heading:"Find your frequency.",body:"Walk from the dial to the record shelf."}),door("radio"),door("studio"),door("shelf"),door("schedule")]},
@@ -84,14 +88,14 @@ function render(project,id,{preview=false}={}){
  const nav=project.pages.filter(x=>x.audience===p.audience).map(x=>'<a href="'+(preview?"#":outputFilename(x))+'">'+esc(x.name)+'</a>').join("");
  const showLink=(label,path)=>preview?'<span class="action">'+esc(label)+' ↗</span>':'<a class="action" href="'+esc(BASE+path)+'" rel="noopener">'+esc(label)+' ↗</a>';
  const blocks=p.blocks.map(b=>{
-  if(b.type==="hero")return '<section class="hero">'+(p.look?'<div class="hero-copy">':"")+'<p class="tag">'+esc(b.eyebrow)+'</p><h1>'+esc(b.heading)+'</h1><p>'+esc(b.body)+'</p>'+(p.look?'</div>'+(p.look.shape!=="none"?'<div class="ornament">'+Wardrobe.ornament(p.look)+'</div>':""):"")+'</section>';
+  if(b.type==="hero")return '<section class="hero">'+(p.theme==="comic"&&ComicArt?'<img class="comic-cover" src="'+ComicArt+'" alt="Illustrated radio tower and orchard in a golden dreamscape">':"")+(p.look?'<div class="hero-copy">':"")+'<p class="tag">'+esc(b.eyebrow)+'</p><h1>'+esc(b.heading)+'</h1><p>'+esc(b.body)+'</p>'+(p.look?'</div>'+(p.look.shape!=="none"?'<div class="ornament">'+Wardrobe.ornament(p.look)+'</div>':""):"")+'</section>';
   if(b.type==="space")return '<div class="space" aria-hidden="true"></div>';
   if(b.type==="door"){const d=DOORS[b.door];return '<section class="panel"><p class="tag">'+esc(d.audience==="owner"?"OWNER TOOL":"HUMKIN INSTRUMENT")+'</p><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+showLink(b.button||d.name,d.path)+'</section>'}
   if(b.type==="player"){const path=playerPath(b);return '<section class="panel wide"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+(preview?'<div class="panel"><p class="tag">NATIVE PLAYER / '+esc(b.mode)+'</p><p>▶ MUTANT POP player · activates on exported page</p></div>':'<iframe title="HUMKIN little record player" src="'+esc(BASE+path)+'" loading="lazy" referrerpolicy="no-referrer"></iframe>')+showLink("Open player",path)+'</section>'}
   return '<section class="panel"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p></section>';
  }).join("");
- const csp="default-src 'none'; style-src 'unsafe-inline'; frame-src "+BASE+"; base-uri 'none'; form-action 'none'";
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(p.name)+'</title><style>'+css(THEMES[p.theme])+(p.look?Wardrobe.css(p.look):"")+'</style></head><body><header><span class="brand">HUMKIN ✳</span><nav aria-label="Pages">'+nav+'</nav></header><main>'+blocks+'</main><footer>'+esc(project.name)+(p.audience==="owner"?" · Owner tools require existing HUMKIN sign-in":"")+'</footer></body></html>';
+ const csp="default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-src "+BASE+"; base-uri 'none'; form-action 'none'";
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(p.name)+'</title><style>'+css(THEMES[p.theme])+(p.theme==="comic"?".comic-cover{display:block;width:100%;max-height:460px;object-fit:cover;border:3px solid #0c0c10;box-shadow:5px 5px 0 #0c0c10}.hero h1{font-family:Georgia,serif;text-transform:uppercase}.panel{border:3px solid #0c0c10;border-radius:0;box-shadow:5px 5px 0 #0c0c10}"+(!p.look?".panel{color:#211b2b}.panel .tag{color:#53465e}":""):"")+(p.look?Wardrobe.css(p.look):"")+'</style></head><body><header><span class="brand">HUMKIN ✳</span><nav aria-label="Pages">'+nav+'</nav></header><main>'+blocks+'</main><footer>'+esc(project.name)+(p.audience==="owner"?" · Owner tools require existing HUMKIN sign-in":"")+'</footer></body></html>';
 }
 function makeTemplate(p){validate({schema:SCHEMA,name:p.name,pages:[p]});return {schema:SCHEMA,name:p.name,pages:[clone(p)]}}
 function packFiles(project,pins){

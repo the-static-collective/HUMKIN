@@ -30,6 +30,7 @@ function toast(message){
 }
 function persist(){state.lastSeen=Date.now();if(!M.save(store,state))toast("Local storage is unavailable. This visit may not save.")}
 function summary(){
+ if(window.HumkinComicFace)window.HumkinComicFace.paint(state);
  const p=M.progress(state);
  $("balance").textContent=state.hum.toLocaleString()+" ⓗ";
  $("level").textContent=String(p.level).padStart(2,"0");
