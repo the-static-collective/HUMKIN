@@ -2,6 +2,7 @@
  * Native instruments remain at their source-owned routes. No API calls here. */
 (function(root){
 "use strict";
+const Wardrobe=typeof module!=="undefined"?require("./wardrobe.js"):root.HumkinWardrobe;
 const BASE="https://humkin.abundent.org",SCHEMA="humkin.face-workshop/v1";
 const THEMES={
  night:{name:"Night Shift",bg:"#101829",ink:"#fff4df",panel:"#1e2a3d",accent:"#ffda76",muted:"#c0cbcf",border:"#4b6074"},
@@ -27,7 +28,7 @@ const TYPES={
  hero:{name:"Masthead",source:"index.html",fields:["eyebrow","heading","body"]},
  text:{name:"Text / editorial note",source:null,fields:["heading","body"]},
  door:{name:"Working instrument",source:null,fields:["door","heading","body","button"]},
- player:{name:"Little record player",source:"embed.html",fields:["heading","body","mode","tracks"]},
+ player:{name:"MUTANT POP player",source:"embed.html",fields:["heading","body","mode","tracks"]},
  space:{name:"Empty space",source:null,fields:[]}
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -37,7 +38,7 @@ function str(v,n,required=false){if(typeof v!=="string"||v.length>n||/[\u0000-\u
 function exact(obj,keys){if(!obj||Object.getPrototypeOf(obj)!==Object.prototype||Object.keys(obj).sort().join("|")!==keys.slice().sort().join("|"))throw Error("Unsupported fields in page file.");}
 const slug=v=>{if(typeof v!=="string"||!/^[a-z][a-z0-9-]{0,39}$/.test(v)||v==="index"||v==="assets")throw Error("Page address must be a simple lowercase name, not index or assets.");return v};
 function block(type,fields={}){if(!known(TYPES,type))throw Error("Unknown block type.");
- const defaults={hero:{eyebrow:"HUMKIN ✳",heading:"Music for life.",body:"Find something to listen to."},text:{heading:"A note",body:"Write something here."},door:{door:"radio",heading:"Listen live",body:DOORS.radio.text,button:"Listen"},player:{heading:"A little record player",body:"Press play when you're ready.",mode:"all",tracks:"1,5,9"},space:{}};
+ const defaults={hero:{eyebrow:"HUMKIN ✳",heading:"Music for life.",body:"Find something to listen to."},text:{heading:"A note",body:"Write something here."},door:{door:"radio",heading:"Listen live",body:DOORS.radio.text,button:"Listen"},player:{heading:"MUTANT POP · little record player",body:"Press play when you're ready.",mode:"all",tracks:"1,5,9"},space:{}};
  return {type,...defaults[type],...fields};
 }
 function door(id){if(!known(DOORS,id))throw Error("Unknown instrument.");const d=DOORS[id];return block("door",{door:id,heading:d.name,body:d.text,button:d.name})}
@@ -56,7 +57,7 @@ function validate(project){
  if(!Array.isArray(project.pages)||!project.pages.length||project.pages.length>12)throw Error("Use one to twelve pages.");
  let ids=new Set;
  for(const p of project.pages){
-  exact(p,["id","name","audience","theme","blocks"]);slug(p.id);if(ids.has(p.id))throw Error("Duplicate page address.");ids.add(p.id);
+  exact(p,["id","name","audience","theme","blocks",...(known(p,"look")?["look"]:[])]);if(known(p,"look"))Wardrobe.check(p.look);slug(p.id);if(ids.has(p.id))throw Error("Duplicate page address.");ids.add(p.id);
   str(p.name,80,true);if(!["public","owner"].includes(p.audience)||!known(THEMES,p.theme))throw Error("Unknown page style or audience.");
   if(!Array.isArray(p.blocks)||p.blocks.length>30)throw Error("Use no more than 30 blocks per page.");
   for(const b of p.blocks){
@@ -83,14 +84,14 @@ function render(project,id,{preview=false}={}){
  const nav=project.pages.filter(x=>x.audience===p.audience).map(x=>'<a href="'+(preview?"#":outputFilename(x))+'">'+esc(x.name)+'</a>').join("");
  const showLink=(label,path)=>preview?'<span class="action">'+esc(label)+' ↗</span>':'<a class="action" href="'+esc(BASE+path)+'" rel="noopener">'+esc(label)+' ↗</a>';
  const blocks=p.blocks.map(b=>{
-  if(b.type==="hero")return '<section class="hero"><p class="tag">'+esc(b.eyebrow)+'</p><h1>'+esc(b.heading)+'</h1><p>'+esc(b.body)+'</p></section>';
+  if(b.type==="hero")return '<section class="hero">'+(p.look?'<div class="hero-copy">':"")+'<p class="tag">'+esc(b.eyebrow)+'</p><h1>'+esc(b.heading)+'</h1><p>'+esc(b.body)+'</p>'+(p.look?'</div>'+(p.look.shape!=="none"?'<div class="ornament">'+Wardrobe.ornament(p.look)+'</div>':""):"")+'</section>';
   if(b.type==="space")return '<div class="space" aria-hidden="true"></div>';
   if(b.type==="door"){const d=DOORS[b.door];return '<section class="panel"><p class="tag">'+esc(d.audience==="owner"?"OWNER TOOL":"HUMKIN INSTRUMENT")+'</p><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+showLink(b.button||d.name,d.path)+'</section>'}
-  if(b.type==="player"){const path=playerPath(b);return '<section class="panel"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+(preview?'<div class="panel"><p class="tag">NATIVE PLAYER / '+esc(b.mode)+'</p><p>▶ Little record player · activates on exported page</p></div>':'<iframe title="HUMKIN little record player" src="'+esc(BASE+path)+'" loading="lazy" referrerpolicy="no-referrer"></iframe>')+showLink("Open player",path)+'</section>'}
+  if(b.type==="player"){const path=playerPath(b);return '<section class="panel wide"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p>'+(preview?'<div class="panel"><p class="tag">NATIVE PLAYER / '+esc(b.mode)+'</p><p>▶ MUTANT POP player · activates on exported page</p></div>':'<iframe title="HUMKIN little record player" src="'+esc(BASE+path)+'" loading="lazy" referrerpolicy="no-referrer"></iframe>')+showLink("Open player",path)+'</section>'}
   return '<section class="panel"><h2>'+esc(b.heading)+'</h2><p>'+esc(b.body)+'</p></section>';
  }).join("");
  const csp="default-src 'none'; style-src 'unsafe-inline'; frame-src "+BASE+"; base-uri 'none'; form-action 'none'";
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(p.name)+'</title><style>'+css(THEMES[p.theme])+'</style></head><body><header><span class="brand">HUMKIN ✳</span><nav aria-label="Pages">'+nav+'</nav></header><main>'+blocks+'</main><footer>'+esc(project.name)+(p.audience==="owner"?" · Owner tools require existing HUMKIN sign-in":"")+'</footer></body></html>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(p.name)+'</title><style>'+css(THEMES[p.theme])+(p.look?Wardrobe.css(p.look):"")+'</style></head><body><header><span class="brand">HUMKIN ✳</span><nav aria-label="Pages">'+nav+'</nav></header><main>'+blocks+'</main><footer>'+esc(project.name)+(p.audience==="owner"?" · Owner tools require existing HUMKIN sign-in":"")+'</footer></body></html>';
 }
 function makeTemplate(p){validate({schema:SCHEMA,name:p.name,pages:[p]});return {schema:SCHEMA,name:p.name,pages:[clone(p)]}}
 function packFiles(project,pins){
@@ -118,6 +119,6 @@ function zip(files){
  const e=u(22),count=Object.keys(files).length,cdBytes=central.reduce((s,a)=>s+a.length,0);put(e,0,0x06054b50);put(e,8,count,2);put(e,10,count,2);put(e,12,cdBytes);put(e,16,off);
  const out=u(off+cdBytes+22);let pos=0;for(const part of [...parts,...central,e]){out.set(part,pos);pos+=part.length}return out;
 }
-const api={BASE,SCHEMA,THEMES,DOORS,TYPES,STARS,clone,block,door,starter,newProject,validate,playerPath,render,packFiles,makeTemplate,zip};
+const api={Wardrobe,BASE,SCHEMA,THEMES,DOORS,TYPES,STARS,clone,block,door,starter,newProject,validate,playerPath,render,packFiles,makeTemplate,zip};
 if(typeof module!=="undefined")module.exports=api;else root.HumkinComposer=api;
 })(typeof globalThis==="undefined"?this:globalThis);

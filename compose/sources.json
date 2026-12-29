@@ -102,5 +102,29 @@
     "blob": "d5651a6492ddb49d7d95cc901b08205b7914ca3a",
     "status": "held PR 112",
     "use": "adapt data-only recipe, content separation and bounded export method"
+  },
+  {
+    "repo": "the-static-collective/webZ",
+    "commit": "5df3248fcd5518902912950084ee9315f622ed29",
+    "path": "weaver/engine.mjs",
+    "blob": "19d52f608d939ac79e542e18022a79d36271c9f0",
+    "status": "vendored",
+    "role": "Exact native Weaver source; browser wrapper adapts module boundaries only."
+  },
+  {
+    "repo": "the-static-collective/webZ",
+    "commit": "5df3248fcd5518902912950084ee9315f622ed29",
+    "path": "weaver/chromosomes.mjs",
+    "blob": "301077145e781f35cccc630847b0cb69d4b188af",
+    "status": "vendored",
+    "role": "Exact native Weaver source; browser wrapper adapts module boundaries only."
+  },
+  {
+    "repo": "the-static-collective/webZ",
+    "commit": "5df3248fcd5518902912950084ee9315f622ed29",
+    "path": "weaver/humkin-cues.mjs",
+    "blob": "3f9bd74ea945bdac2a11880c8fcb2c36585f4a94",
+    "status": "vendored",
+    "role": "Exact native Weaver source; browser wrapper adapts module boundaries only."
   }
 ]
