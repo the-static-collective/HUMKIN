@@ -4,15 +4,15 @@
 const C=window.HUMKIN_WEEK, radio=window.HUMKIN_RADIO, $=id=>document.getElementById("week-"+id), root=$("desk");
 if(!C||!radio||!root)return;
 const KEY="humkin.week-composer.v1", PAGE=40;
-let score=C.blank(), catalog=new Map(), cp=0, sp=0, signature="";
+let score=C.blank(), catalog=new Map(), cp=0, sp=0, signature="", updateMovement=null;
 const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m "+s%60+"s"};
 const node=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const button=(label,fn,disabled=false)=>{const b=node("button",label);b.type="button";b.disabled=disabled;b.onclick=()=>guard(fn);return b};
 function msg(t){$("status").textContent=t}
 function guard(fn){try{fn()}catch(e){msg(e.message)}}
-function sync(){score={...score,title:$("title").value.trim(),targetMs:Math.round(Number($("hours").value)*3600000),seed:Number($("seed").value),query:$("query").value,repeat:$("repeat").checked,mode:$("mode").value};C.validate(score)}
+function sync(){const next={...score,title:$("title").value.trim(),targetMs:Math.round(Number($("hours").value)*3600000),seed:Number($("seed").value),query:$("query").value,repeat:$("repeat").checked,mode:$("mode").value};score=C.validate(next)}
 function fields(){ $("title").value=score.title;$("hours").value=score.targetMs/3600000;$("seed").value=score.seed;$("query").value=score.query;$("repeat").checked=score.repeat;$("mode").value=score.mode; }
-function refresh(){const next=C.catalog(radio.compositionCatalog());const sig=JSON.stringify([...next.values()]);if(sig!==signature){signature=sig;catalog=next;draw()}}
+function refresh(){const next=C.catalog(radio.compositionCatalog());const sig=JSON.stringify([...next.values()]);if(sig!==signature){signature=sig;catalog=next;draw();if(updateMovement)updateMovement()}}
 function draw(){
  const stats=C.inspect(score,catalog), pool=[...catalog.values()].filter(t=>C.match(t,$("query").value)), available=pool.reduce((n,t)=>n+t.ms,0);
  $("summary").textContent=score.items.length+" positions · "+stats.unique+" distinct identities · "+fmt(stats.ms)+" arranged · "+fmt(stats.uniqueMs)+" unique · "+fmt(stats.shortfall)+" short · "+fmt(stats.overshoot)+" over · "+stats.missing.length+" missing/changed";
@@ -36,5 +36,5 @@ $("play").onclick=()=>guard(()=>play(0));
 $("clear").onclick=()=>guard(()=>{sync();score={...score,items:[]};sp=0;draw()});
 $("cat-prev").onclick=()=>{cp=Math.max(0,cp-1);draw()};$("cat-next").onclick=()=>{cp++;draw()};$("score-prev").onclick=()=>{sp=Math.max(0,sp-1);draw()};$("score-next").onclick=()=>{sp++;draw()};
 try{const old=localStorage.getItem(KEY);if(old)score=C.validate(JSON.parse(old))}catch(e){msg("Saved score unreadable; starting fresh.")}
-fields();draw();root.addEventListener("toggle",()=>{if(root.open)guard(refresh)});setInterval(()=>{if(root.open)guard(refresh)},2500);
+fields();draw();if(window.mountHumkinMovements)updateMovement=window.mountHumkinMovements({read:()=>{sync();return score},write:s=>{score=C.validate(s);fields();sp=0;draw()},catalog:()=>catalog});root.addEventListener("toggle",()=>{if(root.open)guard(refresh)});setInterval(()=>{if(root.open)guard(refresh)},2500);
 })();
