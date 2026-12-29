@@ -714,6 +714,16 @@ function albumCatalog(){
     artwork:t.artwork||fileUrl("cover.jpg",root)
   }));
 }
+// Reference-only personal composition. All media is resolved against the existing public receiver catalog.
+function compositionCatalog(){
+ return tracks.filter(t=>t.kind==="song"||!t.kind).map(t=>({id:t.id,title:t.title,artist:t.artist,album:t.album,duration:t.duration,sha256:t.sha256||null}));
+}
+function playComposition(name,ids,position=0){
+ if(typeof name!=="string"||!name||name.length>160||!Array.isArray(ids)||!ids.length||ids.length>20000||!Number.isInteger(position)||position<0||position>=ids.length)return false;
+ const byId=new Map(tracks.map((t,i)=>[t.id,i]).filter(([,i])=>tracks[i].kind==="song"||!tracks[i].kind));
+ const options=ids.map(id=>byId.get(id));if(options.some(i=>i===undefined))return false;
+ return startAlbum(name,options,position);
+}
 function playRelease(name,ids,position=0){
  if(!Array.isArray(ids)||!ids.length||ids.length>200||!Number.isInteger(position)||position<0||position>=ids.length)return false;
  const options=ids.map(id=>tracks.findIndex(t=>t.id==='crate-'+id&&t.kind==='song'));if(options.some(i=>i<0))return false;
@@ -1135,7 +1145,7 @@ window.HUMKIN_RADIO=Object.freeze({tuneAt,seededShuffle,changeMode,
   startRoadShuffleFromLive,startSameTimeFallback,stopBrowserAudio,
   playSpotlightToLive,
   get ready(){return tracks.length>0;},
-  playAlbum,playRelease,albumCatalog,
+  playAlbum,playRelease,albumCatalog,compositionCatalog,playComposition,
   get state(){return {mode,index,cycle,cursor,tracks:tracks.length,
     programs:programs.length,bumperEvery:stationSettings.bumper_every,
     hourWindowMs:shufflePolicy?.WINDOW_MS||3600000,warmSignal:warmSignal.status(),

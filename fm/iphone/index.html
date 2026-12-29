@@ -30,6 +30,9 @@
   <script defer src="../r2-catalog.js"></script>
   <script defer src="../radio.js"></script>
   <script defer src="./iphone.js"></script>
+  <script defer src="./week-core.js"></script>
+  <script defer src="./week-app.js"></script>
+  <link rel="stylesheet" href="./week.css">
 </head>
 <body>
   <div class="receiver">
@@ -80,6 +83,21 @@
         <div class="section-cap"><span>RECORD SHELF</span><button id="close-albums" type="button" aria-label="Close album shelf">CLOSE ×</button></div>
         <h2>TAKE A RECORD<br>WITH YOU.</h2>
         <p>Listen to albums, explore tracks, and share them freely. All music stays on the same player.</p>
+        <details id="week-desk" class="week-desk">
+<summary>Compose a week · iTwonCarp</summary>
+<p>Arrange whole recordings into days or weeks. Fixed scores preserve order; living recipes can be explicitly regenerated with a seed. This is a personal listening draft, not station programming or a license to redistribute audio.</p>
+<label for="week-title">Composition name</label><input id="week-title" maxlength="160">
+<label for="week-hours">Target hours (up to 168)</label><input id="week-hours" type="number" min="0.001" max="168" step="any">
+<label for="week-seed">Seed</label><input id="week-seed" type="number" min="0" max="4294967295" step="1">
+<label for="week-mode">Composition kind</label><select id="week-mode"><option value="fixed">Fixed score</option><option value="living">Living recipe</option></select>
+<label for="week-query">Filter by title, artist or album</label><input id="week-query" type="search" maxlength="160">
+<label><input id="week-repeat" type="checkbox"> Allow repeated recordings when the catalog runs out</label>
+<div class="week-actions"><button id="week-generate" type="button">Generate / replace score</button><button id="week-clear" type="button">Clear score</button><button id="week-save" type="button">Save locally</button><button id="week-fork" type="button">Make variation</button><button id="week-export" type="button">Export JSON</button><button id="week-play" type="button">Play score</button></div>
+<label for="week-import">Import a score JSON</label><input id="week-import" type="file" accept=".json,application/json">
+<p id="week-status" role="status" aria-live="polite"></p><p id="week-summary"></p>
+<h3>Available recordings</h3><p id="week-inventory"></p><div class="week-actions"><button id="week-cat-prev" type="button">Previous</button><span id="week-cat-page"></span><button id="week-cat-next" type="button">Next</button></div><ol id="week-catalog"></ol>
+<h3>Score / elapsed time</h3><div class="week-actions"><button id="week-score-prev" type="button">Previous</button><span id="week-score-page"></span><button id="week-score-next" type="button">Next</button></div><ol id="week-items"></ol>
+</details>
         <label for="album-search">Find music</label><input id="album-search" type="search" placeholder="Album, artist or song"><p id="album-share-status" role="status"></p><div id="album-list" class="album-list"><p>Finding your records…</p></div>
       </section>
 
