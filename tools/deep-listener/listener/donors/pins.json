@@ -1,0 +1,137 @@
+[
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "2b28002614b119841ca7e639b9be72b0da22987c",
+    "path": "experiments/listener-look-twice-001/listener-look-twice.mjs",
+    "file": "listener-look-twice.mjs",
+    "blob": "a1ba059e8438a7cc1eea06dd4d52c681405da31f",
+    "sha256": "145639d9691725223b8c3c96c0a30acb9293573f7e3384a177ba7b17edd55baa",
+    "role": "recovered candidate, not integrated"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "2b28002614b119841ca7e639b9be72b0da22987c",
+    "path": "experiments/listener-look-twice-001/listener-look-twice.test.mjs",
+    "file": "listener-look-twice.test.mjs",
+    "blob": "5e10ea3ceeffbd509180995d3311ba306d188f4c",
+    "sha256": "f4198a63e88190a054449bef1c179121647ce203a1f0f7b82b2957727caad293",
+    "role": "recovered candidate, not integrated"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+    "path": "src/full-measure/src/nextgen/listening-field.cjs",
+    "file": "toaster/nextgen/listening-field.cjs",
+    "blob": "295f2225136462c5db7ab390fbd3c06aea69350a",
+    "sha256": "67d5c36e65efab29c5cbb0dc8203a2a21aa9aab72d5fc8e9a9c96a02fa56401e",
+    "role": "native runtime"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+    "path": "src/full-measure/src/generation/listening-eye.cjs",
+    "file": "toaster/generation/listening-eye.cjs",
+    "blob": "8164255ffd648f2e74b99a57cdd0ce1d561186bc",
+    "sha256": "2eb99beba35b120d6682b91b6688e148b31f6b3e4555056e761644126b2aa109",
+    "role": "native runtime"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "3652c2a96b6b287cda316d1c92daadf7c7417eaf",
+    "path": "src/full-measure/src/align/listener-pack.cjs",
+    "file": "listener-pack.cjs",
+    "blob": "0a7af49cda2c575ebe2eca3b091973e39f93b0d9",
+    "sha256": "cef1fc6da3abbde1ce71d6c9ffe8a753a3c97fc481598e24cd70873cd57248eb",
+    "role": "recovered candidate, not integrated"
+  },
+  {
+    "repo": "HUMKIN",
+    "commit": "07718e24639e6179957852343ccd5b23fd4c3842",
+    "path": "fm/load/feature-core.mjs",
+    "file": "feature-core.mjs",
+    "blob": "7332bbda7c8ba74bac9bd1aaf8501cfdd3f7b281",
+    "sha256": "a81a686c9b6c5a29a2fd62ba6897749a82d788420158e247ff727af6307b2a21",
+    "role": "recovered candidate, not integrated"
+  },
+  {
+    "repo": "the-haunted-phonography",
+    "commit": "aff73b32cabaef085808385be717349afb326ff9",
+    "path": "src/acoustic-locus.mjs",
+    "file": "acoustic-locus.mjs",
+    "blob": "e746f25e88bb6ee9e6a95a1525c96b9227c9da13",
+    "sha256": "041aec2c348537dc4249c50b2bd79397588299bb25a3e5e8d91c3cbc7f0a92a7",
+    "role": "recovered candidate, not integrated"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+    "path": "src/full-measure/src/render/analyze.cjs",
+    "file": "toaster/render/analyze.cjs",
+    "blob": "b0cea6d061319869847230c9d3819c11ef8ca5ea",
+    "sha256": "ed65803a412c00c00e54e4f3cf7e034ccb2df40e4adaea59228d58e934de545f",
+    "role": "native runtime"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+    "path": "src/full-measure/src/render/tooling.cjs",
+    "file": "toaster/render/tooling.cjs",
+    "blob": "98b9cbe9443e87aec54c23ffaddd84c594faedb3",
+    "sha256": "6f2874ca64755ad48da4bce41f3c7c606a930192cfc7ebbc83e95e44f1db8f1d",
+    "role": "native runtime"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+    "path": "src/full-measure/src/generation/canonical.cjs",
+    "file": "toaster/generation/canonical.cjs",
+    "blob": "00b0231d001c6d51322d65a12153782cab2e6072",
+    "sha256": "e3125dfe267ab82c65b4cf21b8591e2ad03ab268d80e5bbada9a75a7993ed9b2",
+    "role": "native runtime"
+  },
+  {
+    "repo": "the-haunted-toaster",
+    "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+    "path": "src/full-measure/src/nextgen/full-song-form.cjs",
+    "file": "toaster/nextgen/full-song-form.cjs",
+    "blob": "efe2317169343763271bb1b01a802b6f5b8ce004",
+    "sha256": "a74b2dd0cb51305ee0b7befd3691ba3604f2b83ff8497dbd16c124485bf9fec1",
+    "role": "native runtime"
+  },
+  {
+    "repo": "The-AutodiscoV.20.-question-marks-",
+    "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+    "path": "scripts/audio-window.mjs",
+    "file": "autodisco/scripts/audio-window.mjs",
+    "blob": "bb5d961b27f6b363b0d3d812c16807bf7434004b",
+    "sha256": "5ddf8c15077e958b79322f47117616ba9a234b53fa12702519f3f9912eb082d9",
+    "role": "native runtime"
+  },
+  {
+    "repo": "The-AutodiscoV.20.-question-marks-",
+    "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+    "path": "scripts/audio-window.test.mjs",
+    "file": "autodisco/scripts/audio-window.test.mjs",
+    "blob": "a9dbb514d7f3823096088f504664e43936fd8f10",
+    "sha256": "1edbdc638427d95c02f8e02311786cfb6ddfbde61f04d5f7a046576a753e8775",
+    "role": "native test"
+  },
+  {
+    "repo": "The-AutodiscoV.20.-question-marks-",
+    "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+    "path": "scripts/audio-look-twice.mjs",
+    "file": "autodisco/scripts/audio-look-twice.mjs",
+    "blob": "5fa453c0caf0f43e88cad683c204e3121c958df6",
+    "sha256": "47bf4ce8b4260863d2f60a1ef2dfb2488ffd90b02d4bc175f7c65e562e21cd60",
+    "role": "native runtime"
+  },
+  {
+    "repo": "The-AutodiscoV.20.-question-marks-",
+    "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+    "path": "scripts/audio-look-twice.test.mjs",
+    "file": "autodisco/scripts/audio-look-twice.test.mjs",
+    "blob": "6597bab900d2bdd70e08a36b4cbb43038bb397cb",
+    "sha256": "80a81e1cb898fe76f8409b09bde617f37d7a1361b49f6a009893f7ae0ca71c7a",
+    "role": "native test"
+  }
+]
