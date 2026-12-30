@@ -44,7 +44,7 @@ function showShelf(open){
   }
 }
 var shelfQuery=new URLSearchParams(location.search);
-var selectedAlbum=shelfQuery.get("album")||"",selectedTrack=shelfQuery.get("track")||"",libraryRequested=shelfQuery.has("library")||!!selectedAlbum||shelfQuery.has("release");
+var selectedAlbum=shelfQuery.get("album")||"",selectedTrack=shelfQuery.get("track")||"",libraryRequested=shelfQuery.has("library")||shelfQuery.has("redeem")||!!selectedAlbum||shelfQuery.has("release");
 var latestCatalog=[], releases=[],releaseError="",releaseRequested=shelfQuery.get("release");
 function loadReleases(){
  fetch("https://kbhqacsdvjsstzyplqij.supabase.co/rest/v1/humkin_public_releases?select=id,title,track_ids,published_at&order=published_at.desc&limit=100",{headers:{apikey:"sb_publishable_Bv9JuOctSQTmnE3O1dP8RA_MKRNSD-o"}}).then(function(r){if(!r.ok)throw Error("Release catalog unavailable");return r.json()}).then(function(rows){releases=rows;if(releaseRequested&&/^[0-9a-f-]{36}$/i.test(releaseRequested)&&!rows.some(function(r){return r.id===releaseRequested})){return fetch("https://kbhqacsdvjsstzyplqij.supabase.co/rest/v1/humkin_public_releases?select=id,title,track_ids,published_at&id=eq."+encodeURIComponent(releaseRequested),{headers:{apikey:"sb_publishable_Bv9JuOctSQTmnE3O1dP8RA_MKRNSD-o"}}).then(function(r){if(!r.ok)throw Error("Shared release unavailable");return r.json()}).then(function(extra){releases=extra.concat(rows);renderShelf()})}renderShelf()}).catch(function(e){releaseError=e.message;renderShelf()});
@@ -168,7 +168,7 @@ el("dismiss-install").addEventListener("click",function(){
   el("install-help").hidden=true;
   try{sessionStorage.setItem("humkin-iphone-install-dismissed","yes");}catch(e){}
 });
-el("tab-albums").addEventListener("click",function(){showShelf(!albumScreen.hidden);});
+el("tab-albums").addEventListener("click",function(event){libraryRequested=false;try{showShelf(!albumScreen.hidden);event.preventDefault();}catch(e){/* Follow the real collection link if receiver UI fails. */}});
 el("close-albums").addEventListener("click",function(){showShelf(false);});
 el("tab-radio").addEventListener("click",function(){
   showShelf(false);
@@ -182,6 +182,7 @@ var observer=new MutationObserver(recordingChange);
 observer.observe(el("current-title"),{childList:true,characterData:true,subtree:true});
 recordingChange();
 homeScreenHelp();
+if(libraryRequested){libraryRequested=false;showShelf(true);}
 var tries=0,timer=setInterval(function(){
   tries++;
   if(buildShelf()||tries>=35)clearInterval(timer);

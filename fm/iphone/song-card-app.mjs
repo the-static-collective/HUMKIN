@@ -1,6 +1,8 @@
 import * as S from './song-cards.mjs';
 const $=id=>document.getElementById('cards-'+id), key='humkin.song-cards.v1';
 const base='https://humkin.abundent.org/p/';
+const standalone=Boolean(document.getElementById('standalone-song-cards'));
+const incoming=new URLSearchParams(location.search).get('redeem');
 let shelf=S.blank(),registry=null,busy=false,page=0;
 const say=text=>{$('status').textContent=text};
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
@@ -14,6 +16,10 @@ async function refresh(){
  const raw=await r.text();if(raw.length>12000000)throw Error('Registry too large.');
  const next=JSON.parse(raw);if(next.base!==base)throw Error('Wrong print registry.');
  registry=next;draw();
+ if(incoming&&$('preview')){
+  try{const r=S.current(registry,S.parseCard(incoming,base),base);$('preview').textContent=r.status==='READY' && r.kind==='music' ? r.title+' · '+r.edition : 'This card is not currently available.'}
+  catch{$('preview').textContent='This card could not be verified.'}
+ }
 }
 function result(c){return registry?S.inspect(c,registry,base):{status:'UNVERIFIED'}}
 function catalog(r){return S.matchCatalog(r,window.HUMKIN_RADIO?.compositionCatalog()||[])}
@@ -41,7 +47,10 @@ function draw(){
    const r=result(c),state=el('p',c.edition+' · '+(r.status==='READY'?'Available':r.status==='UNVERIFIED'?'Not checked / offline':r.status.toLowerCase()));
    row.append(state,button(c.favorite?'★ Favorited':'☆ Favorite',()=>persist(S.favorite(shelf,c.id))),button('Remove card',()=>persist(S.remove(shelf,c.id))));
    if(r.status==='READY'){const a=el('a','Open edition / download');a.href=route(c.id);a.rel='noopener noreferrer';a.target='_blank';row.append(a);}
-   if(r.status==='READY')row.append(button('Play',()=>use(c,'play')),button('Add to score',()=>use(c,'score')));
+   if(r.status==='READY'){
+    if(standalone){const a=el('a','Open in iTwonCarp composer');const u=new URL('./',location.href);u.searchParams.set('library','1');u.hash='cards-desk';a.href=u.href;row.append(a)}
+    else row.append(button('Play',()=>use(c,'play')),button('Add to score',()=>use(c,'score')));
+   }
   }list.append(row);
  }
 }
@@ -53,10 +62,10 @@ $('prev').onclick=()=>{page=Math.max(0,page-1);draw()};$('next').onclick=()=>{pa
 $('export').onclick=()=>run(()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(shelf,null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download='itwoncarp-song-cards.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
 $('import').onchange=()=>run(async()=>{try{const f=$('import').files[0];if(!f)return;if(f.size>4000000)throw Error('Collection file too large');const other=JSON.parse(await f.text());await refresh();persist(S.merge(shelf,other,registry,base));say('Collection merged against current public editions.')}finally{$('import').value=''}});
 draw();
-const incoming=new URLSearchParams(location.search).get('redeem');
 if(incoming){
- if(document.getElementById('album-screen').hidden)document.getElementById('tab-albums').click();$('desk').open=true;$('input').value=incoming;
- // The scan opens the shelf; the explicit Collect button saves on this device.
- $('input').focus();say('Collect this song card, or just listen.');
+ if(!standalone&&document.getElementById('album-screen')?.hidden)document.getElementById('tab-albums').click();
+ $('desk').open=true;$('input').value=incoming;
+ // The incoming card is previewed but not saved until Collect is pressed.
+ say('Collect this song card, or just listen.');
 }
-if(shelf.cards.length)run(refresh);
+if(shelf.cards.length||incoming)run(refresh);

@@ -1,8 +1,8 @@
 /* iOS14 Pocket Receiver: cache the application shell, never auto-cache music.
    Distinct namespace protects from the root HUMKIN service worker's cleanup. */
-var CACHE="pocketreceiver-shell-v5";
+var CACHE="pocketreceiver-shell-v6";
 var SHELL=[
-  "./","./index.html","./iphone.css","./iphone.js","./compat.js",
+  "./","./index.html","./collect.html","./collect.css","./iphone.css","./iphone.js","./compat.js",
   "./manifest.webmanifest","../../cover.jpg",
   "./song-cards.mjs","./song-card-app.mjs","../../p/print-resolver.mjs","../../p/linkbank-native.mjs",
   "./week-core.js","./week-app.js","./week.css","./movement-core.js","./movement-app.js",
@@ -33,7 +33,7 @@ self.addEventListener("fetch",function(event){
   if(request.mode==="navigate"){
     event.respondWith(fetch(request).catch(function(){
       return caches.open(CACHE).then(function(c){
-        return c.match("./index.html").then(function(r){
+        return c.match(url.pathname.endsWith("/collect.html")?"./collect.html":"./index.html").then(function(r){
           return r || new Response("Offline. Connect to the internet to tune in.",{
             status:503,headers:{"Content-Type":"text/plain"}
           });
