@@ -6,6 +6,7 @@ on:
       - 'p/**'
       - 'print-registry.json'
       - 'tests/song-cards*'
+      - 'tests/song-card-doorway.test.mjs'
       - 'tests/*composer*'
       - 'tests/iphone-ios14.test.mjs'
       - '.github/workflows/itwoncarp-song-cards.yml'
@@ -19,4 +20,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/song-cards.test.mjs tests/week-composer.test.cjs tests/movement-composer.test.cjs tests/printbank-consumer.test.mjs tests/iphone-ios14.test.mjs
+      - run: node --test tests/song-card-doorway.test.mjs tests/song-cards.test.mjs tests/week-composer.test.cjs tests/movement-composer.test.cjs tests/printbank-consumer.test.mjs tests/iphone-ios14.test.mjs

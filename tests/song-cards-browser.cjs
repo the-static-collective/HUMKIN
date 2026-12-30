@@ -19,6 +19,9 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   await page.locator('#cards-input').waitFor({state:'visible'});assert.equal(await page.locator('#cards-input').inputValue(),id);
   await page.getByRole('button',{name:'Collect song',exact:true}).click();
   await page.getByText('1 distinct recordings · 1 collected cards').waitFor();
+  assert.match(page.url(),/collect\.html/);
+  await page.getByRole('link',{name:'Open in iTwonCarp composer',exact:true}).click();
+  await page.locator('#cards-list').waitFor({state:'visible'});
   await page.waitForFunction(h=>window.HUMKIN_RADIO.compositionCatalog().some(t=>t.sha256===h),hash);
   await page.getByRole('button',{name:'Add to score',exact:true}).click();
   await page.getByText('Collected recording added to score.').waitFor();

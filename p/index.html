@@ -51,7 +51,7 @@ if (id && SERIAL.test(id)) {
    links.append(link);
    if(row.provider==='humkin-r2'){const hint=document.createElement('p');hint.textContent='Opens the original MP3. Use your browser’s download or save option to keep it.';links.append(hint);}
    if(row.kind==='music' && ['audio/mpeg','audio/wav'].includes(row.mime)){
-    const collect=document.createElement('a');collect.className='gift';collect.href='../fm/iphone/?redeem='+encodeURIComponent(row.id);collect.textContent='COLLECT IN iTwonCarp';links.append(collect);
+    const collect=document.createElement('a');collect.className='gift';collect.href='../fm/iphone/collect.html?redeem='+encodeURIComponent(row.id);collect.textContent='COLLECT IN iTwonCarp';links.append(collect);
    }
    const info=document.createElement('p');info.className='held';info.style.overflowWrap='anywhere';info.textContent=String(row.bytes)+' bytes · SHA-256 '+row.sha256+' · '+row.id;links.append(info);
   }

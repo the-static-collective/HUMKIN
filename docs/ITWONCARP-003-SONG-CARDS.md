@@ -47,3 +47,23 @@ Local Chromium wrapper was present but the required browser binary was missing;
 browser acceptance is outstanding. Native SIA Vault trial used a one-second silent
 WAV, redeemed two copies, migrated its location, added the exact identity to
 the native score, and proved held refusal and saved collection restoration.
+
+## Mobile field correction: Collection doorway
+
+The first user successfully downloaded the exact public R2 song and reported
+that the original receiver deep link showed the radio; tapping Library did
+not reveal the shelf. The new direct `/fm/iphone/collect.html?redeem=<serial>`
+loads the same collection module and same-origin local storage without
+initializing the radio engine, audio element or native composer. An incoming
+card is previewed with its authoritative title, never collected automatically.
+The collection offers the existing edition link, favorite and backup controls,
+and an explicit handoff into the composer. Normal radio library navigation
+keeps its in-page mechanism but is now a true link with a working standalone
+fallback. Its query opens the shelf without waiting for radio availability.
+The service worker caches both shells separately and never caches the registry.
+The printed QR and the single active serial are unchanged.
+
+`tests/song-card-doorway.test.mjs` executes the actual shared app module on a
+minimal DOM adapter with no radio at all, exercises preview, collect, duplicate
+refusal, returned storage, and direct composer links. This is not a physical
+phone/browser witness.
