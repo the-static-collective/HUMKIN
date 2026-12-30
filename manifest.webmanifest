@@ -2,7 +2,7 @@
   "name": "HUMKIN — MUTANT POP",
   "short_name": "HUMKIN",
   "description": "Twelve free songs, pocket mixtapes, and little postcards.",
-  "start_url": "./",
+  "start_url": "./mutant-pop.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fff7e8",
