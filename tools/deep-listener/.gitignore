@@ -1,0 +1,13 @@
+# Local outputs may contain private receipts, catalog metadata or chosen examples.
+private/
+receipts/
+__pycache__/
+*.pyc
+*.wav
+*.mp3
+*.flac
+*.m4a
+catalog.json
+public-catalog-snapshot.json
+profile-seeds.json
+HUMKIN-Single-Seeker*.html

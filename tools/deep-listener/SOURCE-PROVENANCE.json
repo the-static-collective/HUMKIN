@@ -1,0 +1,325 @@
+{
+  "schema": "humkin.source-recovery/v1",
+  "base_commit": "e4dfb8fdfc9687fc2e824efcd9d0cd05e92966c4",
+  "source_releases": {
+    "deep_listener_001": {
+      "archive_sha256": "ccd29f20a27e3cda75af7f79dd7f08f41db20eb0247049727e57efe27d08d86c",
+      "status": "retained source files compare byte-for-byte"
+    },
+    "recurrence_002": {
+      "archive_sha256": "f94180d590312bd33af2ce4c58229c0667d85065692410fbfe74ea9d5538833a",
+      "status": "retained source files compare byte-for-byte"
+    },
+    "single_seeker_002": {
+      "status": "source-only adaptation; private bundle contents excluded"
+    }
+  },
+  "native_donors": [
+    {
+      "repo": "the-haunted-toaster",
+      "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+      "path": "src/full-measure/src/nextgen/listening-field.cjs",
+      "file": "toaster/nextgen/listening-field.cjs",
+      "blob": "295f2225136462c5db7ab390fbd3c06aea69350a",
+      "sha256": "67d5c36e65efab29c5cbb0dc8203a2a21aa9aab72d5fc8e9a9c96a02fa56401e",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "the-haunted-toaster",
+      "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+      "path": "src/full-measure/src/generation/listening-eye.cjs",
+      "file": "toaster/generation/listening-eye.cjs",
+      "blob": "8164255ffd648f2e74b99a57cdd0ce1d561186bc",
+      "sha256": "2eb99beba35b120d6682b91b6688e148b31f6b3e4555056e761644126b2aa109",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "the-haunted-toaster",
+      "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+      "path": "src/full-measure/src/render/analyze.cjs",
+      "file": "toaster/render/analyze.cjs",
+      "blob": "b0cea6d061319869847230c9d3819c11ef8ca5ea",
+      "sha256": "ed65803a412c00c00e54e4f3cf7e034ccb2df40e4adaea59228d58e934de545f",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "the-haunted-toaster",
+      "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+      "path": "src/full-measure/src/render/tooling.cjs",
+      "file": "toaster/render/tooling.cjs",
+      "blob": "98b9cbe9443e87aec54c23ffaddd84c594faedb3",
+      "sha256": "6f2874ca64755ad48da4bce41f3c7c606a930192cfc7ebbc83e95e44f1db8f1d",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "the-haunted-toaster",
+      "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+      "path": "src/full-measure/src/generation/canonical.cjs",
+      "file": "toaster/generation/canonical.cjs",
+      "blob": "00b0231d001c6d51322d65a12153782cab2e6072",
+      "sha256": "e3125dfe267ab82c65b4cf21b8591e2ad03ab268d80e5bbada9a75a7993ed9b2",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "the-haunted-toaster",
+      "commit": "b0291b1eb8d42b0d76e28a231f2c972400eb60cb",
+      "path": "src/full-measure/src/nextgen/full-song-form.cjs",
+      "file": "toaster/nextgen/full-song-form.cjs",
+      "blob": "efe2317169343763271bb1b01a802b6f5b8ce004",
+      "sha256": "a74b2dd0cb51305ee0b7befd3691ba3604f2b83ff8497dbd16c124485bf9fec1",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "The-AutodiscoV.20.-question-marks-",
+      "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+      "path": "scripts/audio-window.mjs",
+      "file": "autodisco/scripts/audio-window.mjs",
+      "blob": "bb5d961b27f6b363b0d3d812c16807bf7434004b",
+      "sha256": "5ddf8c15077e958b79322f47117616ba9a234b53fa12702519f3f9912eb082d9",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "The-AutodiscoV.20.-question-marks-",
+      "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+      "path": "scripts/audio-window.test.mjs",
+      "file": "autodisco/scripts/audio-window.test.mjs",
+      "blob": "a9dbb514d7f3823096088f504664e43936fd8f10",
+      "sha256": "1edbdc638427d95c02f8e02311786cfb6ddfbde61f04d5f7a046576a753e8775",
+      "role": "native test",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "The-AutodiscoV.20.-question-marks-",
+      "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+      "path": "scripts/audio-look-twice.mjs",
+      "file": "autodisco/scripts/audio-look-twice.mjs",
+      "blob": "5fa453c0caf0f43e88cad683c204e3121c958df6",
+      "sha256": "47bf4ce8b4260863d2f60a1ef2dfb2488ffd90b02d4bc175f7c65e562e21cd60",
+      "role": "native runtime",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    },
+    {
+      "repo": "The-AutodiscoV.20.-question-marks-",
+      "commit": "7ad77a46debc7e8c05fc7434c9091f3e36870651",
+      "path": "scripts/audio-look-twice.test.mjs",
+      "file": "autodisco/scripts/audio-look-twice.test.mjs",
+      "blob": "6597bab900d2bdd70e08a36b4cbb43038bb397cb",
+      "sha256": "80a81e1cb898fe76f8409b09bde617f37d7a1361b49f6a009893f7ae0ca71c7a",
+      "role": "native test",
+      "verification": "GitHub fetch matched pinned blob; archive bytes independently hashed"
+    }
+  ],
+  "existing_native_reuse": [
+    {
+      "repo": "HUMKIN",
+      "source_commit": "61f04d5494b9a5e5ed431389dfc69ca8a64dd3eb",
+      "path": "fm/iphone/week-core.js",
+      "blob": "9bce826ded58cd4b2f1dddaaa00ef8896b6cad9d",
+      "present_at_base": true
+    },
+    {
+      "repo": "HUMKIN",
+      "source_commit": "61f04d5494b9a5e5ed431389dfc69ca8a64dd3eb",
+      "path": "fm/iphone/movement-core.js",
+      "blob": "d95d1b015d0b5c6650573dc94c62c0ea943f77d1",
+      "present_at_base": true
+    }
+  ],
+  "tests": {
+    "seeker": 9,
+    "autodisco": 9,
+    "recurrence": 7,
+    "listener": 8,
+    "browser": "HOLD: Chromium executable missing",
+    "github_ci": "not run at receipt"
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "f46a933b767929ca6be079579529197b80482241012e5c4fb4797cfbf522104f",
+      "git_blob": "19ac5c8435b7b09f4fabdad62348166d7c30fe07"
+    },
+    {
+      "path": "README.md",
+      "sha256": "69d6a94798d61d7a4762c275b779e4f76a800fa02c00f5a64282e078ee4af3f1",
+      "git_blob": "96a0bc10414cd4b7a21ba0bedfb4da61311227c7"
+    },
+    {
+      "path": "START-SINGLE-SEEKER.cmd",
+      "sha256": "a17e8030438a904181f0e724370556610cd0f1f3af6370b8b3cc8f03f6279ea5",
+      "git_blob": "e910834ab50eef4ec130ec303da70eeaa918dc19"
+    },
+    {
+      "path": "compile.cjs",
+      "sha256": "72515c5f7c17852315c017a2cefcb938836691cd1513593b6f26c380992896e7",
+      "git_blob": "80ff5ce8d4a1adb311034145d23a5646a6a0a3ec"
+    },
+    {
+      "path": "examples.cjs",
+      "sha256": "db155660b7ea051dc90a2c0768b98eb056c0a284ba8f1b565b5a3da0fe8d45d1",
+      "git_blob": "05ffc3176d1daf977162929171a0dd10161e2fc1"
+    },
+    {
+      "path": "listener/README.md",
+      "sha256": "1adc622f1c1f711dcbeaf656539850e5673c5eede65e596bce379e68306da55d",
+      "git_blob": "b0d666b608b1fde15d7240e7b75fa011f24d140c"
+    },
+    {
+      "path": "listener/SETUP-LISTEN.cmd",
+      "sha256": "ed135b79d3e3319a9854796602bbedc6e12d08e7605cc5e28d752b7cd420dce7",
+      "git_blob": "e23806871d9b56ce3935a0fcf9dd74a47912cd24"
+    },
+    {
+      "path": "listener/START-LISTEN.cmd",
+      "sha256": "d7e6d7c559b42f8817599daededb2afb150fd426369149f188c7acb77278ad50",
+      "git_blob": "7ca49fc9b4061003e8eb448a42a1d05b595239e0"
+    },
+    {
+      "path": "listener/browser_test.py",
+      "sha256": "9edfe0aef3b7da0829b5826fc41f3713571c9bf4301a2457bc11087d07d25a7e",
+      "git_blob": "13371e4f12a5863526d2a7580837926e4cc1508e"
+    },
+    {
+      "path": "listener/donors/autodisco/scripts/audio-look-twice.mjs",
+      "sha256": "47bf4ce8b4260863d2f60a1ef2dfb2488ffd90b02d4bc175f7c65e562e21cd60",
+      "git_blob": "5fa453c0caf0f43e88cad683c204e3121c958df6"
+    },
+    {
+      "path": "listener/donors/autodisco/scripts/audio-look-twice.test.mjs",
+      "sha256": "80a81e1cb898fe76f8409b09bde617f37d7a1361b49f6a009893f7ae0ca71c7a",
+      "git_blob": "6597bab900d2bdd70e08a36b4cbb43038bb397cb"
+    },
+    {
+      "path": "listener/donors/autodisco/scripts/audio-window.mjs",
+      "sha256": "5ddf8c15077e958b79322f47117616ba9a234b53fa12702519f3f9912eb082d9",
+      "git_blob": "bb5d961b27f6b363b0d3d812c16807bf7434004b"
+    },
+    {
+      "path": "listener/donors/autodisco/scripts/audio-window.test.mjs",
+      "sha256": "1edbdc638427d95c02f8e02311786cfb6ddfbde61f04d5f7a046576a753e8775",
+      "git_blob": "a9dbb514d7f3823096088f504664e43936fd8f10"
+    },
+    {
+      "path": "listener/donors/pins.json",
+      "sha256": "60872e4453ef39172a706ed9fe13c78fca9e7eca2fae93baf0f236d2cdd46b8b",
+      "git_blob": "2c3fef2d0fdd80cccb3ea1dc6d3ba2f4b99b3607"
+    },
+    {
+      "path": "listener/donors/toaster/generation/canonical.cjs",
+      "sha256": "e3125dfe267ab82c65b4cf21b8591e2ad03ab268d80e5bbada9a75a7993ed9b2",
+      "git_blob": "00b0231d001c6d51322d65a12153782cab2e6072"
+    },
+    {
+      "path": "listener/donors/toaster/generation/listening-eye.cjs",
+      "sha256": "2eb99beba35b120d6682b91b6688e148b31f6b3e4555056e761644126b2aa109",
+      "git_blob": "8164255ffd648f2e74b99a57cdd0ce1d561186bc"
+    },
+    {
+      "path": "listener/donors/toaster/nextgen/full-song-form.cjs",
+      "sha256": "a74b2dd0cb51305ee0b7befd3691ba3604f2b83ff8497dbd16c124485bf9fec1",
+      "git_blob": "efe2317169343763271bb1b01a802b6f5b8ce004"
+    },
+    {
+      "path": "listener/donors/toaster/nextgen/listening-field.cjs",
+      "sha256": "67d5c36e65efab29c5cbb0dc8203a2a21aa9aab72d5fc8e9a9c96a02fa56401e",
+      "git_blob": "295f2225136462c5db7ab390fbd3c06aea69350a"
+    },
+    {
+      "path": "listener/donors/toaster/render/analyze.cjs",
+      "sha256": "ed65803a412c00c00e54e4f3cf7e034ccb2df40e4adaea59228d58e934de545f",
+      "git_blob": "b0cea6d061319869847230c9d3819c11ef8ca5ea"
+    },
+    {
+      "path": "listener/donors/toaster/render/tooling.cjs",
+      "sha256": "6f2874ca64755ad48da4bce41f3c7c606a930192cfc7ebbc83e95e44f1db8f1d",
+      "git_blob": "98b9cbe9443e87aec54c23ffaddd84c594faedb3"
+    },
+    {
+      "path": "listener/listen.py",
+      "sha256": "bb6e7d76768ea84bf90680c5955d518cdb3e189dd54cc1e04c236a9c1f184383",
+      "git_blob": "35c39d702adc1496db5052647941654d3ef2be87"
+    },
+    {
+      "path": "listener/native.mjs",
+      "sha256": "524973bf3079473e52f860c598d303784407c9ab0dc2f73b120364cd8cb16d3b",
+      "git_blob": "8a2fdffdca4ecb95e53c11e87af17a4df8463a4f"
+    },
+    {
+      "path": "listener/report.html",
+      "sha256": "11eed49e5356a25afd8f54491aaa06d1d89dd15b56c596fbb4b0cc8c419f32b4",
+      "git_blob": "c981977b7da285cb9cf023b95129b5e0790840f5"
+    },
+    {
+      "path": "listener/requirements.txt",
+      "sha256": "8f165e69671ffab496fe2d271ab14b0975e298a96a65753b55179377e1ba4999",
+      "git_blob": "78de56d9b2e27159c8a6ac4a2ec84f2c129fb546"
+    },
+    {
+      "path": "listener/start-listen.sh",
+      "sha256": "760046038e65766a44073c22106b4b3a13fa719f1372c2670002004b722d13e6",
+      "git_blob": "3bbe064550786cf1763533aee9ff10fcb27ca675"
+    },
+    {
+      "path": "listener/test_listener.py",
+      "sha256": "6cb9e4d9a371a886d98350dea77bdba16a576a5fd4ec0dfa308a18ab0f678864",
+      "git_blob": "25cbeb0bfe28666dbc53145dd3165984c7e1cb26"
+    },
+    {
+      "path": "recurrence/README.md",
+      "sha256": "0c257d6f617605d2e243cdb199a74bf80bf736753d318e2c84ebd5e0e563c6e8",
+      "git_blob": "37ad65159d4faeef84e8045934a1cea40a6b94da"
+    },
+    {
+      "path": "recurrence/recurrence.py",
+      "sha256": "36278e0823d9654ae0b119e843d7b9af4292aebf39b5e93ebf9c688df4560215",
+      "git_blob": "3aed8d34d85d6ecca2155d43f14f6c3e6653b74e"
+    },
+    {
+      "path": "recurrence/test_recurrence.py",
+      "sha256": "58b99492c08cc4b62de038f31c5c9655ae04233b77c66064f77f26c47c1b600d",
+      "git_blob": "cfd2fec91cdc5ffae53ab01cd4d5a09c67e7dd8f"
+    },
+    {
+      "path": "render.cjs",
+      "sha256": "14a668f99a6d1a22dd784e03a49fff821dfd2096093820b504bc815f2a565207",
+      "git_blob": "09096a6ad452809aa59b87aa429f88512007a7d1"
+    },
+    {
+      "path": "seek.py",
+      "sha256": "97d26ed1f98a4d9e91600a6bbd89c84d86cf6c860b94aae4213cbd6af443e020",
+      "git_blob": "4c5a6676294cf540deae8e4d3ee6c005e5bddcec"
+    },
+    {
+      "path": "seeker-app.js",
+      "sha256": "6dc388bc58a9f19cf0f674f277b97e7b75f4a0034c5302db59a5059dbf1576f8",
+      "git_blob": "98e45f9ddf2ee22855cee6a323d123a914fd83b3"
+    },
+    {
+      "path": "seeker-core.js",
+      "sha256": "725f54dbec167ff2544d4722bf67af780161d5068a7e8bfee903b1db3ca0afde",
+      "git_blob": "d597d83a7d3534505340213a7935a86a794fbac7"
+    },
+    {
+      "path": "seeker-template.html",
+      "sha256": "84a2e3c70689aa75d2f9fcb885eef1fbb163b56372c5688b5dbe506a4c0043c7",
+      "git_blob": "9ed12408d396c1d1616ade55caf2efe92af687bd"
+    },
+    {
+      "path": "start-single-seeker.sh",
+      "sha256": "f4e36d1253ef390fff6a34ec20a86acb8f46e55ddfb6f8ae0b0707899fd6e5b6",
+      "git_blob": "f99bb332f64794d3700251847d202a8dc437d931"
+    },
+    {
+      "path": "tests.cjs",
+      "sha256": "4a7ac0346d54dcdbfa3d7399f7e771928aa852d4f9ae2cddd42108f43111b984",
+      "git_blob": "4136b06b67b6e8c1e40783ae5194e761cbdbc097"
+    }
+  ]
+}
