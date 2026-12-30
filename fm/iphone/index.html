@@ -34,6 +34,7 @@
   <script defer src="./movement-core.js"></script>
   <script defer src="./movement-app.js"></script>
   <script defer src="./week-app.js"></script>
+  <script type="module" src="./song-card-app.mjs"></script>
   <link rel="stylesheet" href="./week.css">
 </head>
 <body>
@@ -85,7 +86,16 @@
         <div class="section-cap"><span>RECORD SHELF</span><button id="close-albums" type="button" aria-label="Close album shelf">CLOSE ×</button></div>
         <h2>TAKE A RECORD<br>WITH YOU.</h2>
         <p>Listen to albums, explore tracks, and share them freely. All music stays on the same player.</p>
-        <details id="week-desk" class="week-desk">
+        <details id="cards-desk" class="week-desk" open>
+<summary>My songs · iTwonCarp</summary>
+<p>Collect a printed song, find your favorites, or put them into a composition. No account or one-time code.</p>
+<label for="cards-input">Song card or QR address</label><input id="cards-input" maxlength="300" placeholder="Paste a card link">
+<div class="week-actions"><button id="cards-redeem" type="button">Collect song</button><button id="cards-refresh" type="button">Check availability</button><button id="cards-export" type="button">Back up collection</button></div>
+<label for="cards-import">Restore / merge collection</label><input id="cards-import" type="file" accept=".json,application/json">
+<label for="cards-search">Find in my songs</label><input id="cards-search" type="search"><label><input id="cards-favorites" type="checkbox"> Favorites only</label>
+<p id="cards-status" role="status" aria-live="polite"></p><p id="cards-count"></p><div class="week-actions"><button id="cards-prev" type="button">Previous</button><span id="cards-page"></span><button id="cards-next" type="button">Next</button></div><div id="cards-list"></div>
+</details>
+<details id="week-desk" class="week-desk">
 <summary>Compose a week · iTwonCarp</summary>
 <p>Arrange whole recordings into days or weeks. Fixed scores preserve order; living recipes can be explicitly regenerated with a seed. This is a personal listening draft, not station programming or a license to redistribute audio.</p>
 <label for="week-title">Composition name</label><input id="week-title" maxlength="160">
@@ -139,7 +149,7 @@
 
     <nav class="tabs" aria-label="Pocket receiver navigation">
       <button id="tab-radio" class="tab active" type="button" aria-current="page"><b aria-hidden="true">◉</b>RADIO</button>
-      <button id="tab-albums" class="tab" type="button"><b aria-hidden="true">▤</b>ALBUMS</button>
+      <button id="tab-albums" class="tab" type="button"><b aria-hidden="true">▤</b>LIBRARY</button>
       <a class="tab" href="../orchard/"><b aria-hidden="true">✳</b>OUTPOST</a>
       <a class="tab" href="../signal/"><b aria-hidden="true">≋</b>SIGNAL</a>
     </nav>

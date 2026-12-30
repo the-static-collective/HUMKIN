@@ -36,5 +36,6 @@ $("play").onclick=()=>guard(()=>play(0));
 $("clear").onclick=()=>guard(()=>{sync();score={...score,items:[]};sp=0;draw()});
 $("cat-prev").onclick=()=>{cp=Math.max(0,cp-1);draw()};$("cat-next").onclick=()=>{cp++;draw()};$("score-prev").onclick=()=>{sp=Math.max(0,sp-1);draw()};$("score-next").onclick=()=>{sp++;draw()};
 try{const old=localStorage.getItem(KEY);if(old)score=C.validate(JSON.parse(old))}catch(e){msg("Saved score unreadable; starting fresh.")}
+window.HUMKIN_WEEK_ADD_PRINT=(id,hash)=>{refresh();const t=catalog.get(id);if(!t||!hash||t.sha256!==hash)return false;sync();if(score.items.length>=C.MAX)throw Error("Score full");score=C.validate({...score,mode:"fixed",items:[...score.items,C.ref(t)]});fields();root.open=true;draw();msg("Collected recording added to score.");return true};
 fields();draw();if(window.mountHumkinMovements)updateMovement=window.mountHumkinMovements({read:()=>{sync();return score},write:s=>{score=C.validate(s);fields();sp=0;draw()},catalog:()=>catalog});root.addEventListener("toggle",()=>{if(root.open)guard(refresh)});setInterval(()=>{if(root.open)guard(refresh)},2500);
 })();

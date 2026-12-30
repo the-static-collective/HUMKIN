@@ -1,0 +1,7 @@
+{
+  "schema": "sia/print-public/v1",
+  "base": "https://humkin.abundent.org/p/",
+  "links": {"schema":"sia/linkbank/v0","assets":[],"packets":[]},
+  "artifacts": [],
+  "prints": []
+}
