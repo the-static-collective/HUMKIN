@@ -1,7 +1,59 @@
 {
   "schema": "sia/print-public/v1",
   "base": "https://humkin.abundent.org/p/",
-  "links": {"schema":"sia/linkbank/v0","assets":[],"packets":[]},
-  "artifacts": [],
-  "prints": []
+  "links": {
+    "schema": "sia/linkbank/v0",
+    "assets": [
+      {
+        "id": "asset-e73e4e7e9a28d9c3766298072c46c0a8",
+        "type": "music",
+        "title": "A Little Room for Morning",
+        "status": "active",
+        "locations": [
+          {
+            "url": "https://humkin.abundent.org/printstore/primary/e73e4e7e9a28d9c3766298072c46c0a889a91a6e743363b88f6814dbfd9942bc/A-Little-Room-for-Morning.mp3",
+            "since": "2026-12-30T20:05:57.565Z",
+            "reason": "Verified local source; publication staging only"
+          },
+          {
+            "url": "https://media.abundent.org/tracks/3ee94c9f-5f66-4c7b-b068-776ec254cf28/e73e4e7e9a28d9c3766298072c46c0a889a91a6e743363b88f6814dbfd9942bc.mp3",
+            "since": "2026-12-30T20:33:47.419Z",
+            "reason": "Published HUMKIN R2, size and ETag match"
+          }
+        ]
+      }
+    ],
+    "packets": [
+      {
+        "id": "print-c69d869ad6cc8e6150b92b6e",
+        "title": "A Little Room for Morning",
+        "note": "Exact edition; no account required.",
+        "items": [
+          {
+            "asset_id": "asset-e73e4e7e9a28d9c3766298072c46c0a8"
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "asset-e73e4e7e9a28d9c3766298072c46c0a8",
+      "kind": "music",
+      "title": "A Little Room for Morning",
+      "filename": "A-Little-Room-for-Morning.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "e73e4e7e9a28d9c3766298072c46c0a889a91a6e743363b88f6814dbfd9942bc",
+      "bytes": 3920748,
+      "status": "active",
+      "location": "r2-public/3ee94c9f-5f66-4c7b-b068-776ec254cf28/e73e4e7e9a28d9c3766298072c46c0a889a91a6e743363b88f6814dbfd9942bc.mp3"
+    }
+  ],
+  "prints": [
+    {
+      "id": "print-c69d869ad6cc8e6150b92b6e",
+      "assetId": "asset-e73e4e7e9a28d9c3766298072c46c0a8",
+      "edition": "Field Guide 001 / copy 1"
+    }
+  ]
 }

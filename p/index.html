@@ -45,8 +45,11 @@ if (id && SERIAL.test(id)) {
    if(!localPreview && expected.origin!==location.origin)throw Error('This registry belongs to a different address.');
    title.textContent=row.title;note.textContent=(localPreview?'LOCAL RELEASE PREVIEW · ':'')+row.edition+' · Exact edition';
    const link=document.createElement('a');link.className='gift';
-   link.href=localPreview?row.path:row.url;link.download=row.filename;link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';link.textContent='DOWNLOAD · '+row.filename;
+   link.href=localPreview&&row.provider==='static'?row.path:row.url;link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';
+   if(row.provider==='humkin-r2'){link.textContent='LISTEN / SAVE MP3';link.target='_blank';}
+   else{link.download=row.filename;link.textContent='DOWNLOAD · '+row.filename;}
    links.append(link);
+   if(row.provider==='humkin-r2'){const hint=document.createElement('p');hint.textContent='Opens the original MP3. Use your browser’s download or save option to keep it.';links.append(hint);}
    if(row.kind==='music' && ['audio/mpeg','audio/wav'].includes(row.mime)){
     const collect=document.createElement('a');collect.className='gift';collect.href='../fm/iphone/?redeem='+encodeURIComponent(row.id);collect.textContent='COLLECT IN iTwonCarp';links.append(collect);
    }

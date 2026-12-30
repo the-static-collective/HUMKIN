@@ -32,10 +32,9 @@ sale, entitlement, exclusivity or automatic change to the radio station.
 - Native browser resolver retains its semantic contract; Object.hasOwn and
   Array.at(-1) were replaced with equivalent older-WebKit expressions.
 
-No live registry entries or private catalog data are in this branch. Preserve the
+The first authorized public serial now appears in the registry; no private catalog data or other reserved serials are published. Preserve the
 actual reserved serials from the private printbank ledger; do not replace them
-with synthetic fixtures. The live R2/Fileport routing, publication, actual device
-scan, and end-to-end media playback remain separate gates.
+with synthetic fixtures. The R2 route is pinned to the existing published version. Actual deployment, scan, user-side download SHA-256 and listening remain separate gates.
 
 ## Verification
 

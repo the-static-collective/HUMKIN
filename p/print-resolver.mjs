@@ -10,11 +10,17 @@ export function baseUrl(value){
  safePublicUrl(value);let u=new URL(value);check(u.pathname.endsWith('/p/')&&!u.search&&!u.hash,'Expected stable HTTPS /p/ base');return u;
 }
 export function artifactId(hash){check(HASH.test(hash),'Invalid digest');return 'asset-'+hash.slice(0,32)}
-export function locationKey(key,hash){
+const R2=/^r2-public\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/([a-f0-9]{64})\.mp3$/;
+export function isR2Location(key){return typeof key==='string'&&R2.test(key)}
+export function locationKey(key,hash){ 
+ if(isR2Location(key)){check(key.match(R2)[2]===hash,'R2 content address mismatch');return key}
  check(typeof key==='string'&&key.length<=220&&/^printstore\/[a-z0-9-]{1,32}\/[a-f0-9]{64}\/[A-Za-z0-9][A-Za-z0-9._-]{0,100}$/.test(key),'Unsafe location key');
  check(key.split('/')[2]===hash,'Location content address mismatch');return key;
 }
-export function locationUrl(base,key,hash){return new URL('../'+locationKey(key,hash),baseUrl(base)).href}
+export function locationUrl(base,key,hash){
+ const k=locationKey(key,hash);baseUrl(base);
+ return isR2Location(k)?'https://media.abundent.org/tracks/'+k.split('/').slice(1).join('/'):new URL('../'+k,baseUrl(base)).href;
+}
 export function resolvePrint(reg,id){
  check(SERIAL.test(id),'Invalid print serial');
  check(exact(reg,['schema','base','links','artifacts','prints'])&&reg.schema===PRINT_SCHEMA,'Unknown print schema');
@@ -34,6 +40,7 @@ export function resolvePrint(reg,id){
  check(p&&p.items.length===1&&p.items[0].id===a.id&&p.items[0].title===a.title,'Native Linkbank disagrees with print identity');
  if(a.status==='held'){check(a.location===null&&p.items[0].url===null,'Held artifact has active route');return {status:'HELD',id,title:a.title,edition:print.edition}}
  check(a.status==='active'&&typeof a.location==='string','Unknown artifact status');
+ check(!isR2Location(a.location)||(a.kind==='music'&&a.mime==='audio/mpeg'),'R2 song placement required');
  const url=locationUrl(reg.base,a.location,a.sha256);check(p.items[0].url===url&&p.items[0].status==='active','Native Linkbank location mismatch');
- return {status:'READY',id,title:a.title,edition:print.edition,kind:a.kind,filename:a.filename,mime:a.mime,sha256:a.sha256,bytes:a.bytes,url,path:new URL(url).pathname};
+ return {status:'READY',id,title:a.title,edition:print.edition,kind:a.kind,filename:a.filename,mime:a.mime,sha256:a.sha256,bytes:a.bytes,url,path:new URL(url).pathname,provider:isR2Location(a.location)?'humkin-r2':'static'};
 }
