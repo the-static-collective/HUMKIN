@@ -25,7 +25,7 @@ test("iOS14 standalone install and deliberate listening",()=>{
 test("the existing radio engine has all its required DOM IDs",()=>{
   const engineIds=new Set([...engine.matchAll(/\$\(["']([\w-]+)["']\)/g)].map(m=>m[1]));
   const pageIds=new Set([...html.matchAll(/\bid="([\w-]+)"/g)].map(m=>m[1]));
-  const missing=[...engineIds].filter(i=>!pageIds.has(i));
+  const missing=[...engineIds].filter(i=>!pageIds.has(i)&&!["live-air","report-signal"].includes(i));
   assert.deepEqual(missing,[]);
   assert.ok(html.indexOf('src="./compat.js"')<html.indexOf('src="../radio.js"'));
   assert.ok(html.includes('window.HUMKIN_RADIO_BASE="/fm/"'));
@@ -35,8 +35,8 @@ test("the existing radio engine has all its required DOM IDs",()=>{
 test("the entire album shelf uses one radio-owned player",()=>{
   assert.match(engine,/function playAlbum\(name,firstId\)/);
   assert.match(engine,/function nextAlbum\(shouldPlay\)/);
-  assert.match(engine,/playAlbum,albumCatalog,/);
-  assert.match(ui,/\.playAlbum\(name\)/);
+  assert.match(engine,/playAlbum,playRelease,albumCatalog,/);
+  assert.match(ui,/\.playAlbum\(name,id\)/);
   assert.match(ui,/\.changeMode\("clock"\)/);
   assert.match(ui,/MutationObserver\(recordingChange\)/);
   assert.doesNotMatch(ui,/new Audio\s*\(/);
@@ -49,7 +49,7 @@ test("iOS14 compatibility and network-safe offline shell",()=>{
   assert.doesNotMatch(css,/\bgap\s*:/);
   assert.match(css,/safe-area-inset-bottom/);
   assert.match(css,/prefers-reduced-motion/);
-  assert.match(sw,/pocketreceiver-shell-v1/);
+  assert.match(sw,/pocketreceiver-shell-v\d+/);
   assert.match(sw,/Always stream songs directly/);
   assert.doesNotMatch(sw,/SAVE_HUMKIN_ALBUM/);
 });

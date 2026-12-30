@@ -30,6 +30,12 @@
   <script defer src="../r2-catalog.js"></script>
   <script defer src="../radio.js"></script>
   <script defer src="./iphone.js"></script>
+  <script defer src="./week-core.js"></script>
+  <script defer src="./movement-core.js"></script>
+  <script defer src="./movement-app.js"></script>
+  <script defer src="./week-app.js"></script>
+  <script type="module" src="./song-card-app.mjs"></script>
+  <link rel="stylesheet" href="./week.css">
 </head>
 <body>
   <div class="receiver">
@@ -80,6 +86,40 @@
         <div class="section-cap"><span>RECORD SHELF</span><button id="close-albums" type="button" aria-label="Close album shelf">CLOSE ×</button></div>
         <h2>TAKE A RECORD<br>WITH YOU.</h2>
         <p>Listen to albums, explore tracks, and share them freely. All music stays on the same player.</p>
+        <details id="cards-desk" class="week-desk" open>
+<summary>My songs · iTwonCarp</summary>
+<p>Collect a printed song, find your favorites, or put them into a composition. No account or one-time code.</p>
+<label for="cards-input">Song card or QR address</label><input id="cards-input" maxlength="300" placeholder="Paste a card link">
+<div class="week-actions"><button id="cards-redeem" type="button">Collect song</button><button id="cards-refresh" type="button">Check availability</button><button id="cards-export" type="button">Back up collection</button></div>
+<label for="cards-import">Restore / merge collection</label><input id="cards-import" type="file" accept=".json,application/json">
+<label for="cards-search">Find in my songs</label><input id="cards-search" type="search"><label><input id="cards-favorites" type="checkbox"> Favorites only</label>
+<p id="cards-status" role="status" aria-live="polite"></p><p id="cards-count"></p><div class="week-actions"><button id="cards-prev" type="button">Previous</button><span id="cards-page"></span><button id="cards-next" type="button">Next</button></div><div id="cards-list"></div>
+</details>
+<details id="week-desk" class="week-desk">
+<summary>Compose a week · iTwonCarp</summary>
+<p>Arrange whole recordings into days or weeks. Fixed scores preserve order; living recipes can be explicitly regenerated with a seed. This is a personal listening draft, not station programming or a license to redistribute audio.</p>
+<label for="week-title">Composition name</label><input id="week-title" maxlength="160">
+<label for="week-hours">Target hours (up to 168)</label><input id="week-hours" type="number" min="0.001" max="168" step="any">
+<label for="week-seed">Seed</label><input id="week-seed" type="number" min="0" max="4294967295" step="1">
+<label for="week-mode">Composition kind</label><select id="week-mode"><option value="fixed">Fixed score</option><option value="living">Living recipe</option></select>
+<label for="week-query">Filter by title, artist or album</label><input id="week-query" type="search" maxlength="160">
+<label><input id="week-repeat" type="checkbox"> Allow repeated recordings when the catalog runs out</label>
+<div class="week-actions"><button id="week-generate" type="button">Generate / replace score</button><button id="week-clear" type="button">Clear score</button><button id="week-save" type="button">Save locally</button><button id="week-fork" type="button">Make variation</button><button id="week-export" type="button">Export JSON</button><button id="week-play" type="button">Play score</button></div>
+<label for="week-import">Import a score JSON</label><input id="week-import" type="file" accept=".json,application/json">
+<p id="week-status" role="status" aria-live="polite"></p><p id="week-summary"></p>
+<details id="movement-desk" class="week-desk"><summary>Movements · compose compositions</summary>
+<p>Build a flat score above and capture it as a movement. Nest groups, reuse snapshots and open a selected group as an exact score for playback.</p>
+<p id="movement-summary"></p><p id="movement-path"></p><label for="movement-name">Selected group name</label><input id="movement-name" maxlength="160">
+<div class="week-actions"><button type="button" id="movement-rename">Rename</button><button type="button" id="movement-up">Parent group</button><button type="button" id="movement-new">New subgroup</button><button type="button" id="movement-capture">Insert current flat score</button><button type="button" id="movement-keep">Keep group in shelf</button><button type="button" id="movement-flatten">Open group as flat score</button></div>
+<div class="week-actions"><button type="button" id="movement-prev">Previous</button><span id="movement-page"></span><button type="button" id="movement-next">Next</button></div><ol id="movement-children"></ol>
+<h3>Reusable movement shelf</h3><ol id="movement-shelf"></ol><div class="week-actions"><button type="button" id="movement-save">Save workspace locally</button><button type="button" id="movement-export">Export selected group</button><button type="button" id="movement-reset">Clear workspace</button></div><label for="movement-import">Insert movement JSON</label><input id="movement-import" type="file" accept=".json,application/json">
+<h3>Evidence lens</h3><p>Optional local annotations matched to recording identity and duration/hash. Source labels are claims, not verified facts. Evidence stays in this session.</p>
+<label for="movement-evidence">Import evidence JSON</label><input id="movement-evidence" type="file" accept=".json,application/json"><p id="movement-evidence-count"></p>
+<label for="movement-term">Motif, parent ID or date</label><input id="movement-term" maxlength="160"><label for="movement-key">Exact key (e.g. G major)</label><input id="movement-key" maxlength="40">
+<label for="movement-min">Minimum BPM</label><input id="movement-min" type="number" min="0" max="400"><label for="movement-max">Maximum BPM</label><input id="movement-max" type="number" min="0" max="400"><button type="button" id="movement-evidence-generate">Generate matching movement using flat score settings</button><p id="movement-status" role="status" aria-live="polite"></p></details>
+<h3>Available recordings</h3><p id="week-inventory"></p><div class="week-actions"><button id="week-cat-prev" type="button">Previous</button><span id="week-cat-page"></span><button id="week-cat-next" type="button">Next</button></div><ol id="week-catalog"></ol>
+<h3>Score / elapsed time</h3><div class="week-actions"><button id="week-score-prev" type="button">Previous</button><span id="week-score-page"></span><button id="week-score-next" type="button">Next</button></div><ol id="week-items"></ol>
+</details>
         <label for="album-search">Find music</label><input id="album-search" type="search" placeholder="Album, artist or song"><p id="album-share-status" role="status"></p><div id="album-list" class="album-list"><p>Finding your records…</p></div>
       </section>
 
@@ -109,7 +149,7 @@
 
     <nav class="tabs" aria-label="Pocket receiver navigation">
       <button id="tab-radio" class="tab active" type="button" aria-current="page"><b aria-hidden="true">◉</b>RADIO</button>
-      <button id="tab-albums" class="tab" type="button"><b aria-hidden="true">▤</b>ALBUMS</button>
+      <button id="tab-albums" class="tab" type="button"><b aria-hidden="true">▤</b>LIBRARY</button>
       <a class="tab" href="../orchard/"><b aria-hidden="true">✳</b>OUTPOST</a>
       <a class="tab" href="../signal/"><b aria-hidden="true">≋</b>SIGNAL</a>
     </nav>

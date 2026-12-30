@@ -1,0 +1,22 @@
+name: Verify iTwonCarp song collection
+on:
+  pull_request:
+    paths:
+      - 'fm/iphone/**'
+      - 'p/**'
+      - 'print-registry.json'
+      - 'tests/song-cards*'
+      - 'tests/*composer*'
+      - 'tests/iphone-ios14.test.mjs'
+      - '.github/workflows/itwoncarp-song-cards.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/song-cards.test.mjs tests/week-composer.test.cjs tests/movement-composer.test.cjs tests/printbank-consumer.test.mjs tests/iphone-ios14.test.mjs

@@ -1,9 +1,11 @@
 /* iOS14 Pocket Receiver: cache the application shell, never auto-cache music.
    Distinct namespace protects from the root HUMKIN service worker's cleanup. */
-var CACHE="pocketreceiver-shell-v3";
+var CACHE="pocketreceiver-shell-v5";
 var SHELL=[
   "./","./index.html","./iphone.css","./iphone.js","./compat.js",
   "./manifest.webmanifest","../../cover.jpg",
+  "./song-cards.mjs","./song-card-app.mjs","../../p/print-resolver.mjs","../../p/linkbank-native.mjs",
+  "./week-core.js","./week-app.js","./week.css","./movement-core.js","./movement-app.js",
   "../scheduler.js","../autodj.js","../bumper-brain.js",
   "../art-library.js","../rotation-memory.js","../fair-rotation.js",
   "../clock-sync.js","../hosted-nowplaying.js","../chart-rotation.js",
@@ -26,7 +28,8 @@ self.addEventListener("fetch",function(event){
   var url=new URL(request.url);
   if(url.origin!==location.origin)return;
   // Always stream songs directly from their original URL, including byte ranges.
-  if(/\/(audio|recordings)\//.test(url.pathname)||/\.(mp3|m4a|aac)(?:$|[?#])/i.test(url.pathname))return;
+  if(/\/(audio|recordings|printstore)\//.test(url.pathname)||/\.(mp3|m4a|aac)(?:$|[?#])/i.test(url.pathname))return;
+  if(url.pathname.endsWith("/print-registry.json"))return; // Never cache redemption authority.
   if(request.mode==="navigate"){
     event.respondWith(fetch(request).catch(function(){
       return caches.open(CACHE).then(function(c){
